@@ -38,35 +38,25 @@ posts/
   *.html              one file per post
 assets/css/style.css  the entire design system (one stylesheet)
 assets/js/main.js     theme toggle, header rule, category filter, reading progress
-assets/img/mark.svg      the monogram
-assets/img/wordmark.svg  the BLUE LINK logotype
+assets/img/mark.svg   the monogram, next to the name in the header
 ```
 
-## The logo
+## The monogram
 
-`mark.svg` and `wordmark.svg` are drawn as **solid black shapes on transparent**
-and pulled into the page as CSS masks, not as `<img>`:
+`assets/img/mark.svg` is drawn as **solid black shapes on transparent** and pulled
+into the header as a CSS mask, not as an `<img>`:
 
 ```css
-.brand-fill {
-  background-image: linear-gradient(96deg, var(--brand-1), var(--brand-2), var(--brand-3));
-  mask-image: url(../img/wordmark.svg);
+.wordmark .mark {
+  background-color: var(--link);
+  mask: url(../img/mark.svg) no-repeat center / contain;
 }
 ```
 
-The shape comes from the file, the colour comes from the stylesheet. That is why
-one logo file works in both themes — swap `--brand-1/2/3` and the logo follows.
-The scuffs across the letterforms are holes punched in the mask, so the paper
-shows through them rather than a fake grey being painted on top.
-
-If you replace either file, keep it **black shapes on transparent** and keep the
-aspect ratio (the wordmark is `728 × 126`, declared in CSS as `aspect-ratio`).
-A coloured SVG will come out as a solid blue silhouette.
-
-Both logos appear in three places: the header lockup, the front-page masthead,
-and the footer. Every one of them carries a real `Blue Link` text node
-(`.brand__text`) that is visually hidden — so screen readers and any browser
-without mask support still get the name.
+The shape comes from the file, the colour comes from `--link` — which is why one
+file works in both themes. If you swap the file, keep it black-on-transparent
+and keep the `260 × 460` aspect ratio; a coloured SVG will come out as a solid
+blue silhouette. The same shape is inlined as the favicon in each page's `<head>`.
 
 ---
 
@@ -146,11 +136,7 @@ site follows — nothing is hard-coded further down.
   --ink:    #121211;   /* text — deliberately not #000 */
   --muted:  #63625b;   /* meta, captions, dates */
   --rule:   #d6d4cb;   /* the 1px hairlines */
-  --link:   #0b34e8;   /* the only colour in the running text */
-
-  --brand-1: #16217a;  /* logotype gradient, dark end */
-  --brand-2: #1f31c4;
-  --brand-3: #3d55f0;  /* logotype gradient, light end */
+  --link:   #0b34e8;   /* the only colour on the site */
 
   --display: "Fraunces", Georgia, serif;              /* headlines */
   --text:    "Libre Franklin", Helvetica, sans-serif; /* everything else */
