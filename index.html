@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blue Link — Shadow_Lu</title>
+<meta name="description" content="Blue Link — Shadow_Lu writes about machine learning, systems, and the code in between. Notes from a B.Tech CSE student who reads the profiler before buying the hardware.">
+<meta name="author" content="Shadow_Lu">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Blue Link — Shadow_Lu">
+<meta property="og:description" content="Notes on machine learning, systems, and the code in between.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f2f1ed'/><rect x='9' y='9' width='14' height='14' fill='%230b34e8'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..700,0..100,0..1&family=Libre+Franklin:ital,wght@0,300..700;1,300..700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("bluelink-theme");
+      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="wordmark" href="index.html"><span class="mark" aria-hidden="true"></span>Blue Link</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html" aria-current="page">Front</a>
+      <a href="archive.html">Archive</a>
+      <a href="about.html">About</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.6v2.8M12 19.6v2.8M1.6 12h2.8M19.6 12h2.8M4.7 4.7l2 2M17.3 17.3l2 2M19.3 4.7l-2 2M6.7 17.3l-2 2"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============================================================ masthead -->
+  <div class="wrap masthead">
+    <h1 class="masthead__title">Blue <span class="lk">Link</span></h1>
+    <div class="masthead__foot">
+      <p class="masthead__tagline">Machine learning, systems, and the code in between</p>
+      <p class="masthead__tagline">Ten entries <span class="rule-inline">/</span> Written by Shadow_Lu</p>
+    </div>
+  </div>
+
+  <!-- ============================================================= feature -->
+  <section class="wrap grid feature" aria-labelledby="feature-title">
+    <a class="feature__media frame frame--4x5" href="posts/gpu-was-never-the-bottleneck.html" tabindex="-1" aria-hidden="true">
+      <img src="https://picsum.photos/seed/bluelink-gpu/1000/1250" alt="" width="1000" height="1250" fetchpriority="high">
+    </a>
+
+    <div class="feature__body">
+      <div class="feature__label">
+        <span class="idx">01</span>
+        <p class="kicker">Systems</p>
+        <p class="meta" style="margin-left:auto">Latest</p>
+      </div>
+
+      <h2 class="feature__title" id="feature-title">
+        <a class="title-link" href="posts/gpu-was-never-the-bottleneck.html">The GPU Was Never the Bottleneck</a>
+      </h2>
+
+      <p class="deck">I spent two weeks convinced I needed a better card. The profiler had a different opinion, and it was written in the space between steps.</p>
+
+      <p class="meta">28 Jul 2026<span class="sep">/</span>9 min read</p>
+    </div>
+  </section>
+
+  <!-- ============================================================== filter -->
+  <div class="wrap">
+    <div class="filter" data-filter hidden>
+      <span class="filter__legend">Filter</span>
+      <button class="chip" type="button" data-cat="all" aria-pressed="true">All <sup>10</sup></button>
+      <button class="chip" type="button" data-cat="ml" aria-pressed="false">Machine Learning <sup>03</sup></button>
+      <button class="chip" type="button" data-cat="systems" aria-pressed="false">Systems <sup>02</sup></button>
+      <button class="chip" type="button" data-cat="notebook" aria-pressed="false">Notebook <sup>03</sup></button>
+      <button class="chip" type="button" data-cat="code" aria-pressed="false">Code <sup>02</sup></button>
+    </div>
+  </div>
+
+  <!-- ============================================================== stream -->
+  <section class="wrap grid stream" aria-label="All entries">
+
+    <!-- 02 -->
+    <article class="entry e-a rise" data-category="ml">
+      <a class="frame frame--4x5" href="posts/three-weeks-inside-a-dataloader.html" tabindex="-1" aria-hidden="true">
+        <img src="https://picsum.photos/seed/bluelink-dataloader/900/1125" alt="" width="900" height="1125" loading="lazy">
+      </a>
+      <div class="entry__label">
+        <span class="idx">02</span>
+        <p class="kicker">Machine Learning</p>
+      </div>
+      <h2 class="entry__title entry__title--big"><a class="title-link" href="posts/three-weeks-inside-a-dataloader.html">Notes From Three Weeks Inside a Dataloader</a></h2>
+      <p class="deck">Everything I learned by refusing to move on from a single function that was, on paper, already working.</p>
+      <p class="meta">09 Jul 2026<span class="sep">/</span>11 min</p>
+    </article>
+
+    <!-- 03 -->
+    <article class="entry e-b rise" data-category="ml">
+      <a class="frame frame--3x2" href="posts/attention-is-cheaper-than-you-think.html" tabindex="-1" aria-hidden="true">
+        <img src="https://picsum.photos/seed/bluelink-attention/1200/800" alt="" width="1200" height="800" loading="lazy">
+      </a>
+      <div class="entry__label">
+        <span class="idx">03</span>
+        <p class="kicker">Machine Learning</p>
+      </div>
+      <h2 class="entry__title"><a class="title-link" href="posts/attention-is-cheaper-than-you-think.html">Attention Is Cheaper Than You Think (Until It Isn’t)</a></h2>
+      <p class="deck">The quadratic term gets all the blame. On a 4GB card, the real cost was somewhere much more boring.</p>
+      <p class="meta">21 Jun 2026<span class="sep">/</span>12 min</p>
+    </article>
+
+    <!-- 04 — text only, full width -->
+    <article class="entry entry--broad e-c rise" data-category="notebook">
+      <div class="entry__label">
+        <span class="idx">04</span>
+        <p class="kicker">Notebook</p>
+        <p class="meta" style="margin-left:auto">No image, on purpose</p>
+      </div>
+      <h2 class="entry__title"><a class="title-link" href="posts/what-a-kaggle-bronze-taught-me.html">What a Kaggle Bronze Actually Taught Me</a></h2>
+      <div class="entry__side">
+        <p class="deck">It was not a good model. It was the first time I understood why my good models had been lucky.</p>
+        <p class="meta">02 Jun 2026<span class="sep">/</span>7 min</p>
+      </div>
+    </article>
+
+    <!-- 05 -->
+    <article class="entry e-d rise" data-category="notebook">
+      <a class="frame frame--1x1" href="posts/the-semester-i-stopped-using-an-ide.html" tabindex="-1" aria-hidden="true">
+        <img src="https://picsum.photos/seed/bluelink-ide/800/800" alt="" width="800" height="800" loading="lazy">
+      </a>
+      <div class="entry__label">
+        <span class="idx">05</span>
+        <p class="kicker">Notebook</p>
+      </div>
+      <h2 class="entry__title"><a class="title-link" href="posts/the-semester-i-stopped-using-an-ide.html">The Semester I Stopped Using an IDE</a></h2>
+      <p class="deck">Four months in a text editor and a terminal. What I lost, what I got back, and what I quietly reinstalled.</p>
+      <p class="meta">15 May 2026<span class="sep">/</span>8 min</p>
+    </article>
+
+    <!-- 06 -->
+    <article class="entry e-e rise" data-category="notebook">
+      <a class="frame frame--1x1" href="posts/reading-papers-you-dont-understand.html" tabindex="-1" aria-hidden="true">
+        <img src="https://picsum.photos/seed/bluelink-papers/800/800" alt="" width="800" height="800" loading="lazy">
+      </a>
+      <div class="entry__label">
+        <span class="idx">06</span>
+        <p class="kicker">Notebook</p>
+      </div>
+      <h2 class="entry__title"><a class="title-link" href="posts/reading-papers-you-dont-understand.html">On Reading Papers You Don’t Understand Yet</a></h2>
+      <p class="deck">You are allowed to not understand it yet. A method for reading things that are currently above you.</p>
+      <p class="meta">27 Apr 2026<span class="sep">/</span>6 min</p>
+    </article>
+
+    <!-- 07 -->
+    <article class="entry e-f rise" data-category="systems">
+      <a class="frame frame--1x1" href="posts/small-models-slow-internet.html" tabindex="-1" aria-hidden="true">
+        <img src="https://picsum.photos/seed/bluelink-small/800/800" alt="" width="800" height="800" loading="lazy">
+      </a>
+      <div class="entry__label">
+        <span class="idx">07</span>
+        <p class="kicker">Systems</p>
+      </div>
+      <h2 class="entry__title"><a class="title-link" href="posts/small-models-slow-internet.html">Small Models, Slow Internet, Cheap Laptop</a></h2>
+      <p class="deck">Notes on training under constraints: eight gigabytes of RAM, a shared hotspot, and a deadline that did not care.</p>
+      <p class="meta">08 Apr 2026<span class="sep">/</span>10 min</p>
+    </article>
+
+    <!-- 08 — text only, narrow -->
+    <article class="entry e-g rise" data-category="ml">
+      <div class="entry__label">
+        <span class="idx">08</span>
+        <p class="kicker">Machine Learning</p>
+      </div>
+      <h2 class="entry__title entry__title--big"><a class="title-link" href="posts/right-for-the-wrong-reason.html">Why My Model Was Right for the Wrong Reason</a></h2>
+      <p class="deck">Ninety-four percent accuracy, and a model that had never once looked at the thing I was asking about.</p>
+      <p class="meta">19 Mar 2026<span class="sep">/</span>9 min</p>
+    </article>
+
+    <!-- 09 -->
+    <article class="entry e-h rise" data-category="code">
+      <a class="frame frame--16x9" href="posts/rewriting-my-notes-app-in-plain-html.html" tabindex="-1" aria-hidden="true">
+        <img src="https://picsum.photos/seed/bluelink-notes/1280/720" alt="" width="1280" height="720" loading="lazy">
+      </a>
+      <div class="entry__label">
+        <span class="idx">09</span>
+        <p class="kicker">Code</p>
+      </div>
+      <h2 class="entry__title entry__title--big"><a class="title-link" href="posts/rewriting-my-notes-app-in-plain-html.html">Rewriting My Notes App in Plain HTML</a></h2>
+      <p class="deck">I deleted three hundred and forty kilobytes of JavaScript and the app got faster, smaller, and more pleasant to use.</p>
+      <p class="meta">24 Feb 2026<span class="sep">/</span>8 min</p>
+    </article>
+
+    <!-- 10 -->
+    <article class="entry e-i rise" data-category="code">
+      <a class="frame frame--16x9" href="posts/a-weekend-with-embeddings.html" tabindex="-1" aria-hidden="true">
+        <img src="https://picsum.photos/seed/bluelink-embeddings/1280/720" alt="" width="1280" height="720" loading="lazy">
+      </a>
+      <div class="entry__label">
+        <span class="idx">10</span>
+        <p class="kicker">Code</p>
+      </div>
+      <h2 class="entry__title"><a class="title-link" href="posts/a-weekend-with-embeddings.html">A Weekend With Embeddings and a Bad Idea</a></h2>
+      <p class="deck">A vector search over my own notes, built badly on purpose, and the one thing it got surprisingly right.</p>
+      <p class="meta">31 Jan 2026<span class="sep">/</span>7 min</p>
+    </article>
+
+    <p class="deck" data-filter-empty hidden>Nothing filed under that yet.</p>
+  </section>
+
+  <div class="wrap">
+    <div class="section-head rule">
+      <p class="kicker">Everything, by date</p>
+      <a class="blue" href="archive.html">Open the archive</a>
+    </div>
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap grid site-foot__grid">
+    <div class="site-foot__brand">
+      <p class="site-foot__wordmark">Blue<br>Link</p>
+      <p class="colophon">Written &amp; hand-coded by Shadow_Lu<br>B.Tech CSE <span class="rule-inline">/</span> Notes from the terminal</p>
+    </div>
+
+    <nav class="site-foot__nav" aria-label="Footer">
+      <span class="site-foot__label">Pages</span>
+      <ul>
+        <li><a href="index.html">Front</a></li>
+        <li><a href="archive.html">Archive</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+    </nav>
+
+    <div class="site-foot__note">
+      <span class="site-foot__label">Colophon</span>
+      <p class="colophon">Set in Fraunces &amp; Libre Franklin. Written in a text editor; no framework, no build step, no tracking. Photographs from picsum.photos. <span class="rule-inline">/</span> 2026</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>

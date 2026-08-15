@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The GPU Was Never the Bottleneck — Blue Link</title>
+<meta name="description" content="I spent two weeks convinced I needed a better card. The profiler had a different opinion, and it was written in the space between steps.">
+<meta name="author" content="Shadow_Lu">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f2f1ed'/><rect x='9' y='9' width='14' height='14' fill='%230b34e8'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..700,0..100,0..1&family=Libre+Franklin:ital,wght@0,300..700;1,300..700&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("bluelink-theme");
+      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" data-progress aria-hidden="true"></div>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="wordmark" href="../index.html"><span class="mark" aria-hidden="true"></span>Blue Link</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../index.html">Front</a>
+      <a href="../archive.html">Archive</a>
+      <a href="../about.html">About</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.6v2.8M12 19.6v2.8M1.6 12h2.8M19.6 12h2.8M4.7 4.7l2 2M17.3 17.3l2 2M19.3 4.7l-2 2M6.7 17.3l-2 2"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <article>
+    <div class="wrap article-head">
+      <div class="article-head__label">
+        <span class="idx">01</span>
+        <p class="kicker">Systems</p>
+        <p class="meta" style="margin-left:auto">28 Jul 2026</p>
+      </div>
+      <h1 class="article-title">The GPU Was Never the Bottleneck</h1>
+      <p class="deck">I spent two weeks convinced I needed a better card. The profiler had a different opinion, and it was written in the space between steps.</p>
+      <div class="byline">
+        <span>By <strong>Shadow_Lu</strong></span>
+        <span>28 July 2026</span>
+        <span>9 min read</span>
+      </div>
+    </div>
+
+    <div class="wrap article-hero">
+      <figure class="frame frame--16x9">
+        <img src="https://picsum.photos/seed/bluelink-gpu/1600/900" alt="A long exposure of empty highway lanes at night, most of the frame dark and unused." width="1600" height="900">
+      </figure>
+    </div>
+
+    <div class="wrap">
+      <div class="prose">
+        <p class="lead">For about two weeks in June I had a graphics card sitting in a browser tab. Not in a cart, exactly — I could not afford it — but open, in the way you leave a tab open so you can keep looking at it. My model was a small ResNet-ish thing on a 4GB laptop card, and an epoch over 48,000 images took nineteen minutes. The tab was the plan. The plan was to be sad about the tab until something changed.</p>
+
+        <p>What changed is that I finally watched the GPU instead of assuming things about it. I ran <code>nvidia-smi</code> in a loop in a second terminal and left it there for a full epoch while I ate lunch. When I came back I had a wall of numbers, and the numbers were not the flat 95&ndash;99% I expected from a card that was supposedly the limiting factor.</p>
+
+<pre><code>$ nvidia-smi --query-gpu=utilization.gpu \
+      --format=csv,noheader -l 1
+90 %
+88 %
+12 %
+9 %
+8 %
+91 %
+87 %
+11 %
+</code></pre>
+
+        <p>A sawtooth. Roughly two seconds up, three seconds down, over and over. The card was doing real work about forty percent of the time and idling the rest, waiting for something. I had been reading that pattern as “the GPU is busy” because I only ever glanced at it, and a glance lands on a peak often enough to be convincing.</p>
+
+        <h2>Two things, and the second one was mine</h2>
+
+        <p>I wrapped twenty steps in <a href="https://pytorch.org/docs/stable/profiler.html">torch.profiler</a> and also, because I do not fully trust tools I have not used before, put dumb <code>time.perf_counter()</code> calls around each region of the loop. Both agreed. The two biggest blocks of wall time were not matmuls.</p>
+
+        <p>The first was JPEG decode. I was loading from a folder of full-resolution photographs, decoding each one on the main process, resizing to 224, and only then handing it over. My <code>DataLoader</code> had <code>num_workers=0</code>, because at some point months earlier I had hit a multiprocessing error on Windows, set it to zero to make the error go away, and never went back. Decode alone was around 240ms per batch of 64.</p>
+
+        <p>The second was worse, because it was a line I had written on purpose and felt clever about. Inside the loop:</p>
+
+<pre><code>running_loss += loss.item()
+if step % 50 == 0:
+    print(f"step {step} loss {running_loss / (step+1):.4f}")
+</code></pre>
+
+        <p><code>.item()</code> pulls a number back to Python. To do that it has to wait for the GPU to actually finish the work that produces the number, which means every single step ended with a full synchronisation. All the asynchronous queueing CUDA does for you, undone once per step, by a print statement I looked at maybe twice an hour.</p>
+
+        <blockquote class="pull">The card was never the constraint. It was the only part of the machine that had been keeping up.<cite>A comment I left in the repo, later deleted</cite></blockquote>
+
+        <figure>
+          <img src="https://picsum.photos/seed/bluelink-gpu-2/1200/800" alt="A row of parked delivery vans with their loading doors open and nobody working." width="1200" height="800" loading="lazy">
+          <figcaption><b>Fig. 1</b> Every idle stretch in that sawtooth was the card holding still while one CPU process decoded JPEGs.</figcaption>
+        </figure>
+
+        <h2>The four lines that fixed it</h2>
+
+        <p>None of the fixes were clever. That is the part I keep thinking about.</p>
+
+<pre><code>loader = DataLoader(
+    train_ds,
+    batch_size=64,
+    shuffle=True,
+    num_workers=6,
+    pin_memory=True,
+    persistent_workers=True,
+    prefetch_factor=4,
+)
+
+running = torch.zeros((), device=dev)
+for step, (x, y) in enumerate(loader):
+    x = x.to(dev, non_blocking=True)
+    y = y.to(dev, non_blocking=True)
+    loss = criterion(model(x), y)
+    loss.backward()
+    opt.step()
+    opt.zero_grad(set_to_none=True)
+    running += loss.detach()      # stays on device
+</code></pre>
+
+        <p>Six workers, because I have eight cores and wanted two left for the rest of the machine. <code>pin_memory</code> so the host-to-device copy can overlap with compute instead of blocking. <code>persistent_workers</code> because without it the workers were being torn down and re-forked every epoch, which cost about 1.4 seconds each time and showed up as a stall right after every validation pass. And the accumulator moved onto the device, with a single <code>.item()</code> call at the end of the epoch when I actually need to read it.</p>
+
+        <p>Step time went from roughly 410ms to roughly 120ms. Same card, same batch size, same model, same driver. Nineteen minutes an epoch became a bit under six. The sawtooth flattened into something that mostly sits between 82% and 94%, which is not perfect but is no longer embarrassing.</p>
+
+        <p class="note">If you only change one thing, change the <code>.item()</code>. It is free, it takes ten seconds, and on my setup it was worth about 90ms a step on its own — more than the worker count was.</p>
+
+        <p>The uncomfortable part is the arithmetic. A 4090 might have given me a three or four times speedup for something north of ₹1,50,000. Reading the profiler for one afternoon gave me 3.4× for nothing. I had been ready to spend money to avoid learning where my time was going, and I had constructed a fairly convincing story about why that was reasonable.</p>
+
+        <p>I went back to the dataloader afterwards, mostly out of suspicion, and found a second problem that had nothing to do with speed — <a href="three-weeks-inside-a-dataloader.html">that one took three weeks</a> and it was the kind of bug that makes your loss curve look better, not worse. But that is the next post.</p>
+
+        <p>The tab is closed. I did buy something in the end: a cheap USB fan that sits under the laptop, because six worker processes turn out to run the CPU hot enough that the card started thermal-throttling at minute forty. Four hundred rupees. It bought me another eight percent.</p>
+      </div>
+    </div>
+  </article>
+
+  <div class="wrap pagination">
+    <div class="pagination__grid">
+      <a class="pagination__item pagination__item--prev" href="../index.html">
+        <span class="pagination__dir">&larr; Newer</span>
+        <span class="pagination__title">Back to the front</span>
+      </a>
+      <a class="pagination__item pagination__item--next" href="three-weeks-inside-a-dataloader.html">
+        <span class="pagination__dir">Older &rarr;</span>
+        <span class="pagination__title">Notes From Three Weeks Inside a Dataloader</span>
+      </a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap grid site-foot__grid">
+    <div class="site-foot__brand">
+      <p class="site-foot__wordmark">Blue<br>Link</p>
+      <p class="colophon">Written &amp; hand-coded by Shadow_Lu<br>B.Tech CSE <span class="rule-inline">/</span> Notes from the terminal</p>
+    </div>
+    <nav class="site-foot__nav" aria-label="Footer">
+      <span class="site-foot__label">Pages</span>
+      <ul>
+        <li><a href="../index.html">Front</a></li>
+        <li><a href="../archive.html">Archive</a></li>
+        <li><a href="../about.html">About</a></li>
+      </ul>
+    </nav>
+    <div class="site-foot__note">
+      <span class="site-foot__label">Colophon</span>
+      <p class="colophon">Set in Fraunces &amp; Libre Franklin. Written in a text editor; no framework, no build step, no tracking. Photographs from picsum.photos. <span class="rule-inline">/</span> 2026</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

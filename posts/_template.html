@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 1. title tag — POST TITLE -->
+<title>TITLE — Blue Link</title>
+<!-- 2. description — the deck sentence, verbatim -->
+<meta name="description" content="THE DECK SENTENCE">
+<meta name="author" content="Shadow_Lu">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f2f1ed'/><rect x='9' y='9' width='14' height='14' fill='%230b34e8'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..700,0..100,0..1&family=Libre+Franklin:ital,wght@0,300..700;1,300..700&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("bluelink-theme");
+      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+
+<body>
+<!--
+  ============================================================ NEW POST CHECKLIST
+  1. Fill every CAPS slot below (marked with numbered comments):
+     title tag, description, index number, kicker, both date formats,
+     read time, hero seed, headline, deck, body, prev/next.
+  2. Add a row to ../archive.html.
+  3. Add an <article class="entry …" data-category="…"> block to ../index.html
+     (and bump the counts in the filter chips).
+  4. Save as posts/the-post-slug.html — lowercase, hyphens, no dates in the slug.
+  ==============================================================================
+-->
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" data-progress aria-hidden="true"></div>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="wordmark" href="../index.html"><span class="mark" aria-hidden="true"></span>Blue Link</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../index.html">Front</a>
+      <a href="../archive.html">Archive</a>
+      <a href="../about.html">About</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.6v2.8M12 19.6v2.8M1.6 12h2.8M19.6 12h2.8M4.7 4.7l2 2M17.3 17.3l2 2M19.3 4.7l-2 2M6.7 17.3l-2 2"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <article>
+    <div class="wrap article-head">
+      <div class="article-head__label">
+        <!-- 3. index number — two digits, matches the front page -->
+        <span class="idx">NN</span>
+        <!-- 4. kicker — Systems / Machine Learning / Notebook / Code -->
+        <p class="kicker">CATEGORY</p>
+        <!-- 5. short date — e.g. 28 Jul 2026 -->
+        <p class="meta" style="margin-left:auto">DD Mon YYYY</p>
+      </div>
+      <!-- 6. headline — same words as the title tag -->
+      <h1 class="article-title">TITLE</h1>
+      <!-- 7. deck — one sentence, same as the description -->
+      <p class="deck">THE DECK SENTENCE</p>
+      <div class="byline">
+        <span>By <strong>Shadow_Lu</strong></span>
+        <!-- 8. long date — e.g. 28 July 2026 -->
+        <span>DD Month YYYY</span>
+        <!-- 9. read time -->
+        <span>N min read</span>
+      </div>
+    </div>
+
+    <div class="wrap article-hero">
+      <figure class="frame frame--16x9">
+        <!-- 10. hero seed — bluelink-SOMETHING -->
+        <img src="https://picsum.photos/seed/SEED/1600/900" alt="DESCRIPTIVE ALT" width="1600" height="900">
+      </figure>
+    </div>
+
+    <div class="wrap">
+      <!-- 11. body — 850–1,100 words. Keep to the allowed elements below. -->
+      <div class="prose">
+        <p class="lead">Opening paragraph. Starts with a capital letter, never a quote mark or a digit, because it takes the drop cap.</p>
+
+        <p>Body paragraph.</p>
+
+        <h2>Section subhead</h2>
+
+        <p>Body paragraph.</p>
+
+<pre><code># Real, plausible code. Escape &lt; &gt; and &amp;.
+# Keep every line under 68 characters.
+for step, batch in enumerate(loader):
+    loss = model(batch)
+</code></pre>
+
+        <blockquote class="pull">One sentence worth pulling out of the body.<cite>A comment I left in the repo, later deleted</cite></blockquote>
+
+        <p>Body paragraph.</p>
+
+        <figure>
+          <img src="https://picsum.photos/seed/SEED-2/1200/800" alt="Descriptive alt text." width="1200" height="800" loading="lazy">
+          <figcaption><b>Fig. 1</b> Caption sentence.</figcaption>
+        </figure>
+
+        <p>Closing paragraph. End on a concrete detail, not a summary.</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- 12. prev/next — newer post on the left, older on the right -->
+  <div class="wrap pagination">
+    <div class="pagination__grid">
+      <a class="pagination__item pagination__item--prev" href="NEWER_HREF">
+        <span class="pagination__dir">&larr; Newer</span>
+        <span class="pagination__title">NEWER TITLE</span>
+      </a>
+      <a class="pagination__item pagination__item--next" href="OLDER_HREF">
+        <span class="pagination__dir">Older &rarr;</span>
+        <span class="pagination__title">OLDER TITLE</span>
+      </a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap grid site-foot__grid">
+    <div class="site-foot__brand">
+      <p class="site-foot__wordmark">Blue<br>Link</p>
+      <p class="colophon">Written &amp; hand-coded by Shadow_Lu<br>B.Tech CSE <span class="rule-inline">/</span> Notes from the terminal</p>
+    </div>
+    <nav class="site-foot__nav" aria-label="Footer">
+      <span class="site-foot__label">Pages</span>
+      <ul>
+        <li><a href="../index.html">Front</a></li>
+        <li><a href="../archive.html">Archive</a></li>
+        <li><a href="../about.html">About</a></li>
+      </ul>
+    </nav>
+    <div class="site-foot__note">
+      <span class="site-foot__label">Colophon</span>
+      <p class="colophon">Set in Fraunces &amp; Libre Franklin. Written in a text editor; no framework, no build step, no tracking. Photographs from picsum.photos. <span class="rule-inline">/</span> 2026</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>
