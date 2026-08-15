@@ -623,6 +623,7 @@ a:hover .frame img { transform: scale(1.035); filter: saturate(1.06) contrast(1.
 :root[data-theme="dark"] a:hover .frame img { filter: saturate(1) contrast(1) brightness(0.96); }
 
 .frame--4x5 img { aspect-ratio: 4 / 5; object-fit: cover; }
+.frame--3x4 img { aspect-ratio: 3 / 4; object-fit: cover; }
 .frame--3x2 img { aspect-ratio: 3 / 2; object-fit: cover; }
 .frame--1x1 img { aspect-ratio: 1 / 1; object-fit: cover; }
 .frame--16x9 img { aspect-ratio: 16 / 9; object-fit: cover; }
@@ -1128,6 +1129,18 @@ a:hover .frame img { transform: scale(1.035); filter: saturate(1.06) contrast(1.
   .about { align-items: start; }
   .about__portrait { grid-column: 1 / span 4; margin-top: var(--s9); }
   .about__body { grid-column: 6 / span 7; }
+}
+
+/* the artist credit under the portrait */
+.about__credit {
+  font-family: var(--mono);
+  font-size: var(--size-meta);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-top: 1px solid var(--rule);
+  padding-top: var(--s2);
+  margin-top: var(--s3);
 }
 
 .about__body h1 {
