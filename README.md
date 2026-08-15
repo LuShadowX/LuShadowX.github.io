@@ -1,5 +1,7 @@
 # Blue Link
 
+### → **[lushadowx.github.io](https://lushadowx.github.io/)**
+
 A personal blog by **Shadow_Lu** — machine learning, systems, and the code in between.
 
 Plain HTML, one CSS file, ~130 lines of vanilla JavaScript. No framework, no build step,
