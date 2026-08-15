@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rewriting My Notes App in Plain HTML — Blue Link</title>
+<meta name="description" content="I deleted three hundred and forty kilobytes of JavaScript and the app got faster, smaller, and more pleasant to use.">
+<meta name="author" content="Shadow_Lu">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f2f1ed'/><rect x='9' y='9' width='14' height='14' fill='%230b34e8'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..700,0..100,0..1&family=Libre+Franklin:ital,wght@0,300..700;1,300..700&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("bluelink-theme");
+      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" data-progress aria-hidden="true"></div>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="wordmark" href="../index.html"><span class="mark" aria-hidden="true"></span>Blue Link</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../index.html">Front</a>
+      <a href="../archive.html">Archive</a>
+      <a href="../about.html">About</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.6v2.8M12 19.6v2.8M1.6 12h2.8M19.6 12h2.8M4.7 4.7l2 2M17.3 17.3l2 2M19.3 4.7l-2 2M6.7 17.3l-2 2"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <article>
+    <div class="wrap article-head">
+      <div class="article-head__label">
+        <span class="idx">09</span>
+        <p class="kicker">Code</p>
+        <p class="meta push">24 Feb 2026</p>
+      </div>
+      <h1 class="article-title">Rewriting My Notes App in Plain HTML</h1>
+      <p class="deck">I deleted three hundred and forty kilobytes of JavaScript and the app got faster, smaller, and more pleasant to use.</p>
+      <div class="byline">
+        <span>By <strong>Shadow_Lu</strong></span>
+        <span>24 February 2026</span>
+        <span>8 min read</span>
+      </div>
+    </div>
+
+    <div class="wrap article-hero">
+      <figure class="frame frame--16x9">
+        <img src="https://picsum.photos/seed/bluelink-notes/1600/900" alt="A single index card and a pencil on a wide, otherwise empty wooden desk." width="1600" height="900">
+      </figure>
+    </div>
+
+    <div class="wrap">
+      <div class="prose">
+        <p class="lead">Sometime in January I stood at a bus stop timing my own notes app with the stopwatch on my watch, out of irritation. From tapping the icon to being able to type into it: 2.1 seconds, fairly consistently, on a four-year-old Android phone that does everything else fine. Two point one seconds to show a list of titles and a text box. I wrote that app. I had personally chosen every one of those seconds, one dependency at a time, and I had never once measured them.</p>
+
+        <p>The app is called <code>scrap</code> and I built it in second year over a long weekend. It does four things. It lists my notes, it opens one in a textarea, it saves, and it filters the list as I type. That is the whole product. Nobody else uses it. It has never had a second user and it was never going to.</p>
+
+        <p>What I had built it on was the stack I had watched someone build a todo app with on YouTube: a framework, a client-side router, a state store, a markdown renderer for the preview pane I used maybe twice a month, and a date library so the list could say “3 days ago” instead of a date. Each of those was a reasonable decision on the evening I made it. Together they looked like this.</p>
+
+<pre><code>$ npx source-map-explorer dist/assets/*.js
+
+dist/assets/index-4f9a2c.js       340.2 KB
+  framework runtime ............. 121.4 KB
+  router ........................  38.9 KB
+  state store ...................  26.1 KB
+  markdown renderer .............  94.7 KB
+  date formatting ...............  22.3 KB
+  my own code ...................  31.8 KB
+</code></pre>
+
+        <p>Thirty-one kilobytes of me and three hundred and eight kilobytes of other people’s solutions to problems I did not have. The markdown renderer was the one that stung. Ninety-four kilobytes so that a preview pane I opened twice a month could render bold text and bullet lists — in a note-taking app where I am the only person who will ever read the notes, and I can read <code>**like this**</code> perfectly well.</p>
+
+        <h2>What I actually kept</h2>
+
+        <p>The rewrite took a Saturday. One <code>index.html</code>, one stylesheet, and one script file that ended up at 90 lines with the blank lines counted. No build step, no <code>node_modules</code>, no dev server — I open the file in a browser and that is the app.</p>
+
+        <p>Storage is <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage">localStorage</a>, holding one JSON array under one key. The entire persistence layer is this, and it has not changed since the day I wrote it.</p>
+
+<pre><code>const KEY = "scrap.v1";
+
+function load() {
+  try {
+    return JSON.parse(localStorage.getItem(KEY)) || [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function save(notes) {
+  localStorage.setItem(KEY, JSON.stringify(notes));
+}
+</code></pre>
+
+        <p>Search became six lines instead of a fuzzy-matching library. It is a case-insensitive substring check across the title and body, run over the whole array on every keystroke. With 610 notes that takes under a millisecond, because 610 of anything is not a lot and I had somehow convinced myself it was.</p>
+
+<pre><code>function match(note, q) {
+  const s = q.trim().toLowerCase();
+  if (!s) return true;
+  return note.title.toLowerCase().includes(s)
+      || note.body.toLowerCase().includes(s);
+}
+</code></pre>
+
+        <p>Routing was the easiest deletion. I had a router because the app had two screens, list and editor, and I had been taught that two screens means routes. Now the editor is a <code>&lt;section&gt;</code> that gets the <code>hidden</code> attribute removed. The back button works because I push a hash and listen for <code>hashchange</code>, which is nine lines and which I understand completely.</p>
+
+        <blockquote class="pull">I had not been building a notes app. I had been assembling one, and I could not have told you what most of it did.<cite>My commit message on the day I deleted the router</cite></blockquote>
+
+        <figure class="wide">
+          <img src="https://picsum.photos/seed/bluelink-notes-2/1200/800" alt="An emptied storage room with clean floor and one folding chair left in the middle." width="1200" height="800" loading="lazy">
+          <figcaption><b>Fig. 1</b> Everything the rewrite removed had been added by me, deliberately, on some evening when it seemed necessary.</figcaption>
+        </figure>
+
+        <h2>What it cost</h2>
+
+        <p>Cold start on the same phone at the same bus stop is now about 180 milliseconds, most of which is the browser itself. The whole app — HTML, CSS, JavaScript — is 11KB before compression. It works with no network at all, not because I implemented offline support but because there was never anything to fetch.</p>
+
+        <p>The losses are real and I want to be straight about them:</p>
+
+        <ul>
+          <li>No sync. The old version pushed to a tiny backend, so a note written on my phone appeared on my laptop. Now it does not, and twice I have written something on one device and wanted it on the other.</li>
+          <li>No fuzzy search. If I type <code>dataloder</code> the substring check finds nothing, where the old library would have shrugged and found it anyway.</li>
+          <li>Export is a button I have to remember to press. It dumps the array as a <code>.json</code> file to Downloads. If I clear site data without pressing it first, I lose everything, and there is no version of that story where it is anyone’s fault but mine.</li>
+        </ul>
+
+        <p class="note">I did add one guard: the export button turns from grey to blue after fourteen days without an export. It is the single ugliest thing in the CSS and it has made me press it four times.</p>
+
+        <p>The part I keep wanting to overstate is the part I should be most careful about. This worked because <code>scrap</code> is a single-user app with no auth, no shared state, no collaborators, and no requirement that two devices ever agree about anything. The moment a second person needs to see my notes, most of what I deleted comes back, and it comes back correctly written by people who have thought about it much harder than I have. A framework is not overhead when there is coordination to do. Mine had none.</p>
+
+        <p>What I got that I did not expect was the reading. The entire source is 90 lines and I can go through all of it while a chai gets cold. Last week a note saved with an empty title and I found the bug — a missing <code>||</code> fallback — in under two minutes, without a search tool, by scrolling. That has never once been true of anything I built with a build step.</p>
+
+        <p>The old repo is still on my machine. I have not deleted it, mostly because the notes inside it were what I later fed into <a href="a-weekend-with-embeddings.html">the embedding experiment from January</a>, and because a 340KB folder I am slightly embarrassed by is a cheap thing to keep around.</p>
+      </div>
+    </div>
+  </article>
+
+  <div class="wrap pagination">
+    <div class="pagination__grid">
+      <a class="pagination__item pagination__item--prev" href="right-for-the-wrong-reason.html">
+        <span class="pagination__dir">&larr; Newer</span>
+        <span class="pagination__title">Why My Model Was Right for the Wrong Reason</span>
+      </a>
+      <a class="pagination__item pagination__item--next" href="a-weekend-with-embeddings.html">
+        <span class="pagination__dir">Older &rarr;</span>
+        <span class="pagination__title">A Weekend With Embeddings and a Bad Idea</span>
+      </a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap grid site-foot__grid">
+    <div class="site-foot__brand">
+      <p class="site-foot__wordmark">Blue<br>Link</p>
+      <p class="colophon">Written &amp; hand-coded by Shadow_Lu<br>B.Tech CSE <span class="rule-inline">/</span> Notes from the terminal</p>
+    </div>
+    <nav class="site-foot__nav" aria-label="Footer">
+      <span class="site-foot__label">Pages</span>
+      <ul>
+        <li><a href="../index.html">Front</a></li>
+        <li><a href="../archive.html">Archive</a></li>
+        <li><a href="../about.html">About</a></li>
+      </ul>
+    </nav>
+    <div class="site-foot__note">
+      <span class="site-foot__label">Colophon</span>
+      <p class="colophon">Set in Fraunces &amp; Libre Franklin. Written in a text editor; no framework, no build step, no tracking. Photographs from picsum.photos. <span class="rule-inline">/</span> 2026</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

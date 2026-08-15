@@ -31,7 +31,7 @@
      title tag, description, index number, kicker, both date formats,
      read time, hero seed, headline, deck, body, prev/next.
   2. Add a row to ../archive.html.
-  3. Add an <article class="entry …" data-category="…"> block to ../index.html
+  3. Add an "article.entry" block, with a data-category, to ../index.html
      (and bump the counts in the filter chips).
   4. Save as posts/the-post-slug.html — lowercase, hyphens, no dates in the slug.
   ==============================================================================
@@ -63,7 +63,7 @@
         <!-- 4. kicker — Systems / Machine Learning / Notebook / Code -->
         <p class="kicker">CATEGORY</p>
         <!-- 5. short date — e.g. 28 Jul 2026 -->
-        <p class="meta" style="margin-left:auto">DD Mon YYYY</p>
+        <p class="meta push">DD Mon YYYY</p>
       </div>
       <!-- 6. headline — same words as the title tag -->
       <h1 class="article-title">TITLE</h1>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attention Is Cheaper Than You Think (Until It Isn&rsquo;t) — Blue Link</title>
+<meta name="description" content="The quadratic term gets all the blame. On a 4GB card, the real cost was somewhere much more boring.">
+<meta name="author" content="Shadow_Lu">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f2f1ed'/><rect x='9' y='9' width='14' height='14' fill='%230b34e8'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..700,0..100,0..1&family=Libre+Franklin:ital,wght@0,300..700;1,300..700&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("bluelink-theme");
+      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" data-progress aria-hidden="true"></div>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="wordmark" href="../index.html"><span class="mark" aria-hidden="true"></span>Blue Link</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../index.html">Front</a>
+      <a href="../archive.html">Archive</a>
+      <a href="../about.html">About</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.6v2.8M12 19.6v2.8M1.6 12h2.8M19.6 12h2.8M4.7 4.7l2 2M17.3 17.3l2 2M19.3 4.7l-2 2M6.7 17.3l-2 2"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <article>
+    <div class="wrap article-head">
+      <div class="article-head__label">
+        <span class="idx">03</span>
+        <p class="kicker">Machine Learning</p>
+        <p class="meta push">21 Jun 2026</p>
+      </div>
+      <h1 class="article-title">Attention Is Cheaper Than You Think (Until It Isn&rsquo;t)</h1>
+      <p class="deck">The quadratic term gets all the blame. On a 4GB card, the real cost was somewhere much more boring.</p>
+      <div class="byline">
+        <span>By <strong>Shadow_Lu</strong></span>
+        <span>21 June 2026</span>
+        <span>12 min read</span>
+      </div>
+    </div>
+
+    <div class="wrap article-hero">
+      <figure class="frame frame--16x9">
+        <img src="https://picsum.photos/seed/bluelink-attention/1600/900" alt="A grid of small identical windows across a concrete facade, seen straight on." width="1600" height="900">
+      </figure>
+    </div>
+
+    <div class="wrap">
+      <div class="prose">
+        <p class="lead">Every explanation of transformers I read as a second-year told me the same thing about cost, and told it early, usually in the third paragraph. Attention is quadratic in sequence length. That is the famous fact. It is the reason a hundred papers exist. I absorbed it so completely that when my little language model would not fit on a 4GB card, I knew, without checking, exactly which part of it was to blame.</p>
+
+        <p>Then in May I actually instrumented the thing, mostly because I wanted a chart for a class presentation. The model is small and unglamorous: <code>d_model</code> 384, six layers, six heads, an MLP with the usual 4× expansion, mixed precision, batch of 16, trained on a corpus of scraped course notes. At sequence length 512 — which is where I had been living for months — attention was not the expensive part. It was not close to being the expensive part.</p>
+
+        <h2>The numbers, on my card, with my shapes</h2>
+
+        <p>Forward plus backward, milliseconds per step, averaged over 200 steps after 20 warmup steps, with <code>torch.cuda.synchronize()</code> around each region because otherwise you are timing the queue and not the work.</p>
+
+<pre><code>d_model 384 | 6 layers | 6 heads | batch 16 | fp16
+forward + backward, ms/step, RTX 3050 4GB
+
+ seq    attn mm  softmax    mlp   other    total
+ 256        5.6      3.9   41.2     8.3     59.0
+ 512       21.4     14.8   82.7    16.4    135.3
+1024       84.1     58.2  165.1    31.2    338.6
+1536      190.9    132.0  248.0    46.9    617.8
+</code></pre>
+
+        <p>At 512, the two attention matmuls and the softmax together are 36.2ms of a 135.3ms step. Twenty-seven percent. The MLP block alone is sixty-one percent, and it is the least interesting code in the file — two linear layers and a GELU. It is expensive for the dullest reason available: it is linear in sequence length but quadratic in <code>d_model</code>, and at these shapes <code>d_model</code> is the big number, not the sequence.</p>
+
+        <blockquote class="pull">I had spent a month optimising twenty-seven percent of my step time and calling it the bottleneck.<cite>A line I cut from the presentation script</cite></blockquote>
+
+        <p>Memory told the same story with a different accent. Peak allocated at seq 512 was 3.08GB. The materialised attention probability matrices — batch 16, six heads, 512×512, half precision, six layers — come to 302MB, so about ten percent. Almost everything else is activations saved for the backward pass: the MLP hidden states, the pre-GELU tensors, the layernorm inputs, the residual branches. Boring tensors, kept around because autograd needs them later.</p>
+
+        <figure class="wide">
+          <img src="https://picsum.photos/seed/bluelink-attention-2/1200/800" alt="Warehouse shelving stacked with unlabelled boxes, filling most of the visible space." width="1200" height="800" loading="lazy">
+          <figcaption><b>Fig. 1</b> Ninety percent of what was on my card at any moment was not attention. It was things being kept for the backward pass.</figcaption>
+        </figure>
+
+        <h2>Where the crossover actually is</h2>
+
+        <p>The quadratic term is real. It is just not in charge yet at 512. Fit a curve to the attention columns and a line to everything else and they meet, for this configuration, at around 1,400 tokens. Past that, attention takes over quickly, and past about 2,000 the shape of the whole problem changes.</p>
+
+        <p>The back-of-envelope version agrees, which was reassuring. Attention costs roughly <code>4·n²·d</code> per layer; the MLP costs roughly <code>16·n·d²</code>. Set them equal and you get <code>n = 4·d</code>, which for <code>d_model</code> 384 is 1,536. I measured 1,400, a bit earlier than the arithmetic predicts, because softmax and masking move a lot of memory around for very few floating point operations and the raw FLOP count does not see that.</p>
+
+        <p>The number that matters is <code>4·d_model</code>, and it is not a universal constant. Widen the model to 768 and the crossover moves out past 3,000 tokens. Keep 384 and train on 4,096-token documents and attention is suddenly eighty percent of your step and every long-context paper you skimmed becomes urgently relevant. Same architecture, opposite conclusion, and the only thing separating them is a ratio nobody puts in the third paragraph.</p>
+
+        <p class="note">Two caveats I got wrong at first. Any fused kernel — <a href="https://pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html">scaled_dot_product_attention</a> and friends — never materialises the n×n matrix at all, so the memory half of this changes completely the moment you stop hand-rolling your attention the way I was. And I was measuring training. At inference with a KV cache the arithmetic is different again.</p>
+
+        <p>The thing that actually let me train longer sequences was gradient checkpointing, which has nothing to do with attention. Recompute the activations in the backward pass instead of storing them; peak memory at seq 1024 went from 4.4GB (which did not fit, and I know because it did not fit) to 1.9GB, at a cost of about 31% more time per step. That is a trade I would take every day on this hardware and would never take on a rented A100.</p>
+
+        <p>I am aware this post is one card, one model size, and one afternoon. That is the point I would rather make than the numbers themselves. My table is not your table. But the method transfers: put a timer around each block, synchronise properly, print the columns, and look at what is actually large before you go looking for a clever fix. It is the same lesson I got from <a href="three-weeks-inside-a-dataloader.html">three weeks inside a dataloader</a>, arriving from a different direction, which is starting to feel like it might be the only lesson.</p>
+
+        <p>My presentation went fine, incidentally. One person asked why I had not used flash attention. I said I wanted to see the matrix. That was true, and it was also the first time I had said something in that room that I had personally verified.</p>
+      </div>
+    </div>
+  </article>
+
+  <div class="wrap pagination">
+    <div class="pagination__grid">
+      <a class="pagination__item pagination__item--prev" href="three-weeks-inside-a-dataloader.html">
+        <span class="pagination__dir">&larr; Newer</span>
+        <span class="pagination__title">Notes From Three Weeks Inside a Dataloader</span>
+      </a>
+      <a class="pagination__item pagination__item--next" href="what-a-kaggle-bronze-taught-me.html">
+        <span class="pagination__dir">Older &rarr;</span>
+        <span class="pagination__title">What a Kaggle Bronze Actually Taught Me</span>
+      </a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap grid site-foot__grid">
+    <div class="site-foot__brand">
+      <p class="site-foot__wordmark">Blue<br>Link</p>
+      <p class="colophon">Written &amp; hand-coded by Shadow_Lu<br>B.Tech CSE <span class="rule-inline">/</span> Notes from the terminal</p>
+    </div>
+    <nav class="site-foot__nav" aria-label="Footer">
+      <span class="site-foot__label">Pages</span>
+      <ul>
+        <li><a href="../index.html">Front</a></li>
+        <li><a href="../archive.html">Archive</a></li>
+        <li><a href="../about.html">About</a></li>
+      </ul>
+    </nav>
+    <div class="site-foot__note">
+      <span class="site-foot__label">Colophon</span>
+      <p class="colophon">Set in Fraunces &amp; Libre Franklin. Written in a text editor; no framework, no build step, no tracking. Photographs from picsum.photos. <span class="rule-inline">/</span> 2026</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

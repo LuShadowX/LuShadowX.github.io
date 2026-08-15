@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a Kaggle Bronze Actually Taught Me — Blue Link</title>
+<meta name="description" content="It was not a good model. It was the first time I understood why my good models had been lucky.">
+<meta name="author" content="Shadow_Lu">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f2f1ed'/><rect x='9' y='9' width='14' height='14' fill='%230b34e8'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..700,0..100,0..1&family=Libre+Franklin:ital,wght@0,300..700;1,300..700&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("bluelink-theme");
+      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" data-progress aria-hidden="true"></div>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="wordmark" href="../index.html"><span class="mark" aria-hidden="true"></span>Blue Link</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../index.html">Front</a>
+      <a href="../archive.html">Archive</a>
+      <a href="../about.html">About</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.6v2.8M12 19.6v2.8M1.6 12h2.8M19.6 12h2.8M4.7 4.7l2 2M17.3 17.3l2 2M19.3 4.7l-2 2M6.7 17.3l-2 2"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <article>
+    <div class="wrap article-head">
+      <div class="article-head__label">
+        <span class="idx">04</span>
+        <p class="kicker">Notebook</p>
+        <p class="meta push">02 Jun 2026</p>
+      </div>
+      <h1 class="article-title">What a Kaggle Bronze Actually Taught Me</h1>
+      <p class="deck">It was not a good model. It was the first time I understood why my good models had been lucky.</p>
+      <div class="byline">
+        <span>By <strong>Shadow_Lu</strong></span>
+        <span>2 June 2026</span>
+        <span>7 min read</span>
+      </div>
+    </div>
+
+    <div class="wrap article-hero">
+      <figure class="frame frame--16x9">
+        <img src="https://picsum.photos/seed/bluelink-kaggle/1600/900" alt="A cropped section of a leaderboard printout, rows of numbers with no names visible." width="1600" height="900">
+      </figure>
+    </div>
+
+    <div class="wrap">
+      <div class="prose">
+        <p class="lead">Two hundred and fourteenth out of three thousand one hundred teams. That is a bronze medal, barely, by about ninety places, and it is the only competitive thing I have ever done in machine learning that I would describe as useful. Not because of the placement. Because of the eleven days in the middle where my cross-validation score and my leaderboard score refused to agree and I could not make myself stop looking at it.</p>
+
+        <p>The competition was a physiological signal classification task — windows of sensor data from recording sessions, several sessions per subject, one label per window. Roughly 340,000 rows in train. Metric was AUC. I will not name it because I do not want this to read as a solution write-up; it is not one, and my solution was ordinary.</p>
+
+        <h2>The number I trusted was mine, and it was wrong</h2>
+
+        <p>Two weeks in, I had a stratified 5-fold setup and a gradient boosting model with a CV AUC of 0.9312. The public leaderboard gave the same submission 0.8814. Half a point of AUC is a lot. I did what I think most people do the first time: I assumed the leaderboard was a smaller, noisier sample, decided my CV was the more honest number, and kept tuning against it.</p>
+
+        <p>For nine days I improved my CV. It went 0.9312, 0.9351, 0.9388. The leaderboard did not move. On one submission it went down. I was, in a very literal sense, getting better at a task nobody had asked me to do.</p>
+
+<pre><code>&gt;&gt;&gt; train.groupby("subject_id").size().describe()
+count      412.000000
+mean       825.242718
+std        291.118203
+min         96.000000
+max       2104.000000
+
+&gt;&gt;&gt; # 412 subjects. 340k rows. Five folds.
+&gt;&gt;&gt; # Every subject is in every fold.
+</code></pre>
+
+        <p>There it is. Windows from the same recording session are nearly identical to each other — same electrode placement, same skin conductance baseline, same person sitting in the same chair. Split them at random and a model does not need to learn anything about the signal. It needs to learn to recognise the subject, which it can do from the baseline offset alone, and then recall what that subject&rsquo;s labels usually are. My validation folds were full of rows that were, for practical purposes, copies of rows in the training folds.</p>
+
+        <p>The test set had subjects that appeared nowhere in train. Of course it did. That is the whole point of the task.</p>
+
+        <blockquote class="pull">I had built a validation set that answered a question I was not being asked, and then optimised against the answer for nine days.<cite>My competition log, entry dated 21 May</cite></blockquote>
+
+        <p>The fix is one import and one line. That is what makes it worth writing about — it is not hard, it is just not automatic.</p>
+
+<pre><code>from sklearn.model_selection import StratifiedGroupKFold
+
+cv = StratifiedGroupKFold(n_splits=5, shuffle=True,
+                          random_state=17)
+for tr, va in cv.split(X, y, groups=df["subject_id"]):
+    ...
+</code></pre>
+
+        <figure>
+          <img src="https://picsum.photos/seed/bluelink-kaggle-2/1200/800" alt="Two stacks of paper of noticeably different heights on a plain desk." width="1200" height="800" loading="lazy">
+          <figcaption><b>Fig. 1</b> The honest score was much smaller than the flattering one, and it was the only one that predicted anything.</figcaption>
+        </figure>
+
+        <p>My CV dropped from 0.9388 to 0.8676. It hurt more than it should have — I sat with the notebook open for a while, genuinely reluctant to accept the number, which taught me something about myself that I did not enjoy. Public leaderboard on that submission: 0.8741. A gap of six thousandths instead of five hundredths. From that day on, when CV went up, the leaderboard went up, and I could finally tell whether an idea was good in under an hour instead of by waiting for a submission slot.</p>
+
+        <p class="note">The <a href="https://scikit-learn.org/stable/modules/cross_validation.html#group-cv">scikit-learn cross-validation guide</a> spells this out clearly and has done for years. I had read that page. Reading it and asking whether it describes your data are separate acts.</p>
+
+        <h2>The shakeup did the arguing for me</h2>
+
+        <p>The final standings confirmed it in a way I would not have believed from a blog post. I finished 214th on private, up from 291st on public. Teams above me on the public board dropped four hundred, six hundred, in one case nearly a thousand places. They had not cheated and they were probably better modellers than me. They had trusted a validation number the same way I had for nine days, and they had trusted it for eleven weeks.</p>
+
+        <p>None of this made my model good. It was a gradient booster with about forty engineered features, most of them rolling means and standard deviations over the window, and I never got a neural network to beat it. The public solutions posted afterwards were doing things I had not thought of and in two cases did not immediately understand. What separated my 214th from a 1,400th was not modelling. It was eleven days spent on the least glamorous file in the project, the one that decides which rows a model is allowed to see.</p>
+
+        <p>What I took from it is narrower than a lesson about Kaggle. It is that a validation score is something you build, and a thing you build can be built wrong, and it will not tell you. Loss goes down. Accuracy goes up. Everything looks like it is working, because you are the one who defined what working means. I have since found the same shape of error in a course project, where <a href="right-for-the-wrong-reason.html">a model of mine was right for entirely the wrong reason</a> and I had a 94% to wave at anyone who asked.</p>
+
+        <p>I still have the notebook. Cell 34 has a comment on it in all caps that says <code># DO NOT TRUST THIS</code>, dated 19 May, sitting directly above the stratified split I had already stopped using.</p>
+      </div>
+    </div>
+  </article>
+
+  <div class="wrap pagination">
+    <div class="pagination__grid">
+      <a class="pagination__item pagination__item--prev" href="attention-is-cheaper-than-you-think.html">
+        <span class="pagination__dir">&larr; Newer</span>
+        <span class="pagination__title">Attention Is Cheaper Than You Think (Until It Isn&rsquo;t)</span>
+      </a>
+      <a class="pagination__item pagination__item--next" href="the-semester-i-stopped-using-an-ide.html">
+        <span class="pagination__dir">Older &rarr;</span>
+        <span class="pagination__title">The Semester I Stopped Using an IDE</span>
+      </a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap grid site-foot__grid">
+    <div class="site-foot__brand">
+      <p class="site-foot__wordmark">Blue<br>Link</p>
+      <p class="colophon">Written &amp; hand-coded by Shadow_Lu<br>B.Tech CSE <span class="rule-inline">/</span> Notes from the terminal</p>
+    </div>
+    <nav class="site-foot__nav" aria-label="Footer">
+      <span class="site-foot__label">Pages</span>
+      <ul>
+        <li><a href="../index.html">Front</a></li>
+        <li><a href="../archive.html">Archive</a></li>
+        <li><a href="../about.html">About</a></li>
+      </ul>
+    </nav>
+    <div class="site-foot__note">
+      <span class="site-foot__label">Colophon</span>
+      <p class="colophon">Set in Fraunces &amp; Libre Franklin. Written in a text editor; no framework, no build step, no tracking. Photographs from picsum.photos. <span class="rule-inline">/</span> 2026</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

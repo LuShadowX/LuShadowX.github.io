@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On Reading Papers You Don&rsquo;t Understand Yet — Blue Link</title>
+<meta name="description" content="You are allowed to not understand it yet. A method for reading things that are currently above you.">
+<meta name="author" content="Shadow_Lu">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f2f1ed'/><rect x='9' y='9' width='14' height='14' fill='%230b34e8'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..700,0..100,0..1&family=Libre+Franklin:ital,wght@0,300..700;1,300..700&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("bluelink-theme");
+      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" data-progress aria-hidden="true"></div>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="wordmark" href="../index.html"><span class="mark" aria-hidden="true"></span>Blue Link</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../index.html">Front</a>
+      <a href="../archive.html">Archive</a>
+      <a href="../about.html">About</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.6v2.8M12 19.6v2.8M1.6 12h2.8M19.6 12h2.8M4.7 4.7l2 2M17.3 17.3l2 2M19.3 4.7l-2 2M6.7 17.3l-2 2"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <article>
+    <div class="wrap article-head">
+      <div class="article-head__label">
+        <span class="idx">06</span>
+        <p class="kicker">Notebook</p>
+        <p class="meta push">27 Apr 2026</p>
+      </div>
+      <h1 class="article-title">On Reading Papers You Don&rsquo;t Understand Yet</h1>
+      <p class="deck">You are allowed to not understand it yet. A method for reading things that are currently above you.</p>
+      <div class="byline">
+        <span>By <strong>Shadow_Lu</strong></span>
+        <span>27 April 2026</span>
+        <span>6 min read</span>
+      </div>
+    </div>
+
+    <div class="wrap article-hero">
+      <figure class="frame frame--16x9">
+        <img src="https://picsum.photos/seed/bluelink-papers/1600/900" alt="A stack of printed pages covered in pen annotations, resting on a library table" width="1600" height="900">
+      </figure>
+    </div>
+
+    <div class="wrap">
+      <div class="prose">
+
+        <p class="lead">The first paper I tried to read properly took me three evenings and I finished it understanding almost nothing. It was on contrastive representation learning, handed to me by a senior in my department who had clearly forgotten what it is like to not know things. I read it the way you read a textbook chapter: top of page one, straight down. By the middle of page four there were eleven symbols on the page that had never been defined anywhere I had read, and I stopped, and I felt stupid in the particular way that makes you close a laptop and go get chai.</p>
+
+        <p>That was February 2025. I have read maybe sixty papers since, and I want to be honest about the outcome: I still do not fully understand most of them. What changed is that I stopped treating &ldquo;I don&rsquo;t understand this&rdquo; as a verdict about me and started treating it as a position — where I am standing, on this paper, today, with the background I currently have. Positions move. Verdicts don&rsquo;t.</p>
+
+        <h2>Three passes, in this order</h2>
+
+        <p>The order matters more than anything else here, and it is almost exactly the reverse of how the paper is printed.</p>
+
+        <ol>
+          <li><strong>Figures and captions only.</strong> Twenty minutes, nothing else. Look at every figure, read every caption, read every table header. Do not read the body text. You are trying to answer one question: what does this paper claim it made better, and compared to what? Most papers answer that in Figure 1 and Table 2.</li>
+          <li><strong>Setup and results.</strong> Now read the experimental section — datasets, baselines, numbers — before you read the method. This tells you the shape of the problem and what counts as winning. If the improvement is 0.4 points on one benchmark, you now know how much of the method you actually need to understand.</li>
+          <li><strong>The method, last.</strong> Only now go back to the equations. You are reading them with the results already in your head, which means every symbol has somewhere to land. This is the pass that takes real time, and it is the pass I used to start with.</li>
+        </ol>
+
+        <h3>Keep a running list instead of stopping</h3>
+
+        <p>The thing that had been killing me was stopping. An undefined symbol appears, I go look it up, the lookup leads to another paper, the other paper has its own undefined symbols, and forty minutes later I am reading a Wikipedia article on measure theory at one in the morning with the original PDF closed.</p>
+
+        <p>So now I keep a file. It is called unknowns.txt, it lives next to the PDF, and when something stops me I write it down and keep reading. Nothing more. The line for that contrastive paper looked roughly like this, on the second evening:</p>
+
+<pre><code>p4  tau — temperature? scalar? where set?
+p4  the sum over k=1..2N — why 2N and not N
+p5  "stop-gradient" — what breaks without it
+p6  Table 2 col "lin. eval" — linear probe, I think
+</code></pre>
+
+        <p>Two things happen to that file. Most lines resolve themselves three pages later, because papers define things late and out of order. And the lines that survive to the end are a genuinely useful list — that is my reading list for the week, ranked by a real paper rather than by a course syllabus. The 2N one resolved on page five. The stop-gradient one took me two months and another paper entirely.</p>
+
+        <figure>
+          <img src="https://picsum.photos/seed/bluelink-papers-2/1200/800" alt="A printed page of dense equations with circled symbols and a handwritten list in the margin" width="1200" height="800" loading="lazy">
+          <figcaption><b>Fig. 1</b> Page four of the paper that started this, with the eleven circled symbols and the date I gave up written in the top corner.</figcaption>
+        </figure>
+
+        <blockquote class="pull">You do not have to understand a paper to get something from it. You have to be specific about which part you do not understand.<cite>Paraphrasing something my advisor said in a lab meeting, October 2025</cite></blockquote>
+
+        <h2>Reimplement the smallest possible piece</h2>
+
+        <p>Reading is not enough and I say that as someone who spent a year believing it was. The step that converts a paper from &ldquo;I have read this&rdquo; to &ldquo;I know what this does&rdquo; is writing the smallest runnable piece of it yourself. Not the architecture. Not the training loop. One function.</p>
+
+        <p>For the contrastive paper that piece was the loss. Thirty lines, no dependencies beyond PyTorch, and I got it wrong twice. The first time I forgot to mask the diagonal, so every example was its own positive pair and the loss dropped to near zero in four steps — a beautiful curve that meant nothing. The second time I divided by the temperature after the exponential instead of before, which does not crash, does not error, and simply produces a differently-shaped set of gradients that trains to a worse place. That one took an afternoon, and I only found it by comparing against a reference implementation line by line.</p>
+
+<pre><code>def nt_xent(z, tau=0.5):
+    z = F.normalize(z, dim=1)          # 2N x d
+    sim = z @ z.T / tau                # divide BEFORE exp
+    n = z.size(0)
+    eye = torch.eye(n, dtype=torch.bool, device=z.device)
+    sim = sim.masked_fill(eye, -1e9)   # kill self-pairs
+    tgt = torch.arange(n, device=z.device) ^ 1
+    return F.cross_entropy(sim, tgt)
+</code></pre>
+
+        <p>Getting it wrong twice was the whole education. The masking bug taught me why the diagonal is a problem at all, which no amount of re-reading section 3.1 had done. Bugs are the only reading comprehension test that grades honestly, which is more or less the same argument I made about <a href="right-for-the-wrong-reason.html">a model of mine that scored well for a reason I had not checked</a>.</p>
+
+        <p>One more admission. There is a paper on optimal transport for distribution alignment that I attempted four separate times in 2025 — March, June, August, and a stubborn evening in November where I got angry at it. I never got past the third page. I put it away and stopped pretending I was going to finish it.</p>
+
+        <p>I opened it again this March, eight months later, after a semester of convex optimization and a project that had forced me to actually use dual formulations for something. It took ninety minutes and it was easy. Not easier — easy. Nothing about the paper had changed. I had spent eight months becoming a person who could read it, mostly by accident, mostly while trying to do other things.</p>
+
+        <p>The printout is still in my drawer with the eleven circled symbols on page four. Nine of them I could now define from memory. I still do not know what the tenth one was supposed to be, and I have stopped feeling any particular way about that.</p>
+
+      </div>
+    </div>
+  </article>
+
+  <div class="wrap pagination">
+    <div class="pagination__grid">
+      <a class="pagination__item pagination__item--prev" href="the-semester-i-stopped-using-an-ide.html">
+        <span class="pagination__dir">&larr; Newer</span>
+        <span class="pagination__title">The Semester I Stopped Using an IDE</span>
+      </a>
+      <a class="pagination__item pagination__item--next" href="small-models-slow-internet.html">
+        <span class="pagination__dir">Older &rarr;</span>
+        <span class="pagination__title">Small Models, Slow Internet, Cheap Laptop</span>
+      </a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap grid site-foot__grid">
+    <div class="site-foot__brand">
+      <p class="site-foot__wordmark">Blue<br>Link</p>
+      <p class="colophon">Written &amp; hand-coded by Shadow_Lu<br>B.Tech CSE <span class="rule-inline">/</span> Notes from the terminal</p>
+    </div>
+    <nav class="site-foot__nav" aria-label="Footer">
+      <span class="site-foot__label">Pages</span>
+      <ul>
+        <li><a href="../index.html">Front</a></li>
+        <li><a href="../archive.html">Archive</a></li>
+        <li><a href="../about.html">About</a></li>
+      </ul>
+    </nav>
+    <div class="site-foot__note">
+      <span class="site-foot__label">Colophon</span>
+      <p class="colophon">Set in Fraunces &amp; Libre Franklin. Written in a text editor; no framework, no build step, no tracking. Photographs from picsum.photos. <span class="rule-inline">/</span> 2026</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

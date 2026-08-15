@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About — Blue Link</title>
+<meta name="description" content="Shadow_Lu, third-year B.Tech CSE student. Blue Link is where I write things down so I stop relearning them.">
+<meta name="author" content="Shadow_Lu">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="About — Blue Link">
+<meta property="og:description" content="Shadow_Lu, third-year B.Tech CSE student. Notes on machine learning, systems, and the code in between.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f2f1ed'/><rect x='9' y='9' width='14' height='14' fill='%230b34e8'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..700,0..100,0..1&family=Libre+Franklin:ital,wght@0,300..700;1,300..700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("bluelink-theme");
+      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="wordmark" href="index.html"><span class="mark" aria-hidden="true"></span>Blue Link</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Front</a>
+      <a href="archive.html">Archive</a>
+      <a href="about.html" aria-current="page">About</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.6v2.8M12 19.6v2.8M1.6 12h2.8M19.6 12h2.8M4.7 4.7l2 2M17.3 17.3l2 2M19.3 4.7l-2 2M6.7 17.3l-2 2"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="wrap grid about">
+    <div class="about__portrait">
+      <figure class="frame frame--4x5">
+        <img src="https://picsum.photos/seed/bluelink-portrait/900/1125" alt="A desk lamp over an open laptop and a spiral notebook, late at night, most of the room dark." width="900" height="1125" loading="lazy">
+      </figure>
+    </div>
+    <div class="about__body">
+      <h1>I write things down so I stop relearning them.</h1>
+
+      <p>I’m Shadow_Lu. Third year, B.Tech CSE, at a college whose lab machines are better than mine and whose wifi is worse. Most of what I know about machine learning I learned by breaking something at eleven at night and then spending until two figuring out which of my assumptions was wrong. This site is where those nights get written down.</p>
+
+      <p>The honest reason it exists: I kept solving the same problem twice. In March I spent an evening working out why my validation loss was lower than my training loss, wrote nothing down, and in July spent most of another evening working out the same thing again. That was the second time I could remember. It was probably the third. So now, when a debugging session goes on long enough that I get annoyed, it becomes a draft. Most posts here started as a terminal scrollback I was too tired to close.</p>
+
+      <p>I work on a six-year-old laptop with 8GB of RAM and a card that runs out of memory if I look at it wrong. I tether to my phone for most of the semester because the hostel connection drops every few minutes, which means downloading a 400MB checkpoint is a decision, not a reflex. Those constraints shape almost everything here. When I write about batch sizes or gradient checkpointing or why I train at 224 instead of 384, it’s not a preference — it’s the only thing that fits. The upside is that I read the profiler before I want to buy hardware, which is <a href="posts/gpu-was-never-the-bottleneck.html">how one of these posts happened at all</a>.</p>
+
+      <p>The topics are whatever I’m stuck on. That’s mostly machine learning, some systems, and a fair amount of small tools I build to avoid a chore and then rebuild badly. I try not to write anything I haven’t actually run. If a number appears in a post, it came off my machine, and if I got something wrong I say so in the post rather than quietly editing it out later.</p>
+
+      <p>The name is not deep. When I finished the CSS I noticed the only colour anywhere on the page was the links — everything else is ink on paper. Blue Link. I typed it into the file, meant to change it, and didn’t.</p>
+
+      <p>If something here is wrong, I would genuinely like to know. Email is below. I read everything, though I answer slowly during exam weeks.</p>
+
+      <div class="colophon-block">
+        <dl>
+          <dt>Currently</dt><dd>Third year, B.Tech CSE</dd>
+          <dt>Writing about</dt><dd>Machine learning, systems, small tools</dd>
+          <dt>Machine</dt><dd>Six-year-old laptop, 8GB RAM, Linux</dd>
+          <dt>Editor</dt><dd>A text editor and a terminal</dd>
+          <dt>Set in</dt><dd>Fraunces &amp; Libre Franklin</dd>
+          <dt>Built with</dt><dd>HTML, CSS, ~120 lines of JavaScript</dd>
+          <dt>Elsewhere</dt><dd>@shadow_lu on most things</dd>
+          <dt>Email</dt><dd><a class="blue" href="mailto:hello@bluelink.example">hello@bluelink.example</a></dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap grid site-foot__grid">
+    <div class="site-foot__brand">
+      <p class="site-foot__wordmark">Blue<br>Link</p>
+      <p class="colophon">Written &amp; hand-coded by Shadow_Lu<br>B.Tech CSE <span class="rule-inline">/</span> Notes from the terminal</p>
+    </div>
+
+    <nav class="site-foot__nav" aria-label="Footer">
+      <span class="site-foot__label">Pages</span>
+      <ul>
+        <li><a href="index.html">Front</a></li>
+        <li><a href="archive.html">Archive</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+    </nav>
+
+    <div class="site-foot__note">
+      <span class="site-foot__label">Colophon</span>
+      <p class="colophon">Set in Fraunces &amp; Libre Franklin. Written in a text editor; no framework, no build step, no tracking. Photographs from picsum.photos. <span class="rule-inline">/</span> 2026</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>

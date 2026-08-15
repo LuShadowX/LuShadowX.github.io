@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Small Models, Slow Internet, Cheap Laptop — Blue Link</title>
+<meta name="description" content="Notes on training under constraints: eight gigabytes of RAM, a shared hotspot, and a deadline that did not care.">
+<meta name="author" content="Shadow_Lu">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f2f1ed'/><rect x='9' y='9' width='14' height='14' fill='%230b34e8'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..700,0..100,0..1&family=Libre+Franklin:ital,wght@0,300..700;1,300..700&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("bluelink-theme");
+      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" data-progress aria-hidden="true"></div>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="wordmark" href="../index.html"><span class="mark" aria-hidden="true"></span>Blue Link</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../index.html">Front</a>
+      <a href="../archive.html">Archive</a>
+      <a href="../about.html">About</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.6v2.8M12 19.6v2.8M1.6 12h2.8M19.6 12h2.8M4.7 4.7l2 2M17.3 17.3l2 2M19.3 4.7l-2 2M6.7 17.3l-2 2"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <article>
+    <div class="wrap article-head">
+      <div class="article-head__label">
+        <span class="idx">07</span>
+        <p class="kicker">Systems</p>
+        <p class="meta push">08 Apr 2026</p>
+      </div>
+      <h1 class="article-title">Small Models, Slow Internet, Cheap Laptop</h1>
+      <p class="deck">Notes on training under constraints: eight gigabytes of RAM, a shared hotspot, and a deadline that did not care.</p>
+      <div class="byline">
+        <span>By <strong>Shadow_Lu</strong></span>
+        <span>8 April 2026</span>
+        <span>10 min read</span>
+      </div>
+    </div>
+
+    <div class="wrap article-hero">
+      <figure class="frame frame--16x9">
+        <img src="https://picsum.photos/seed/bluelink-small/1600/900" alt="A worn laptop on a hostel desk beside a phone propped up as a hotspot, late evening light" width="1600" height="900">
+      </figure>
+    </div>
+
+    <div class="wrap">
+      <div class="prose">
+
+        <p class="lead">Eight gigabytes of RAM, a four-gigabyte graphics card older than my degree, and a phone hotspot shared with two roommates who both watch cricket. That was the machine I had for a six-week image classification project due on 20 March. I want to describe what I actually did about it, because most of the advice I found online assumed I could rent a cloud instance, and the honest answer was that I had ₹0 of compute budget and a laptop that thermally throttled after eleven minutes.</p>
+
+        <p>The project itself was unremarkable — a four-class classifier over roughly 24,000 photographs, about 3.1 GB compressed. Everything interesting was around it. Some of what follows made the work slower and some of it made the work better, and it took me most of six weeks to tell those apart.</p>
+
+        <h2>Rules I ended up with</h2>
+
+        <p><strong>Download once, ever.</strong> In week one I re-downloaded the dataset three times: once because I deleted the wrong folder, once because a script wrote into the temp directory, and once because the library cached to a path my cleanup script was cheerfully removing. That is 9 GB of a hotspot with a 40 GB monthly cap, gone, for zero scientific reason. After that I moved the archive to a directory called frozen/ with permissions that made me think twice, decompressed once into a preprocessed cache, and wrote a loader that would raise rather than fetch. If a path is missing, I want a stack trace, not a download.</p>
+
+        <p><strong>Assume every long thing will be interrupted.</strong> The hotspot dropped, the laptop slept, the power cut at 2 a.m. on a Tuesday and again on the Thursday. Anything that ran longer than five minutes had to be resumable — not as a nice-to-have, as the default mode. Every run wrote a checkpoint each epoch — model, optimizer, epoch counter — and every run started by looking for one.</p>
+
+<pre><code>ckpt_path = run_dir / "last.pt"
+start_epoch = 0
+
+if args.resume and ckpt_path.exists():
+    ck = torch.load(ckpt_path, map_location="cpu")
+    model.load_state_dict(ck["model"])
+    opt.load_state_dict(ck["opt"])
+    scaler.load_state_dict(ck["scaler"])
+    start_epoch = ck["epoch"] + 1
+    print(f"resumed from epoch {ck['epoch']}")
+
+for epoch in range(start_epoch, args.epochs):
+    train_one_epoch(model, loader, opt, scaler)
+    torch.save({"model": model.state_dict(),
+                "opt": opt.state_dict(),
+                "scaler": scaler.state_dict(),
+                "epoch": epoch}, ckpt_path)
+</code></pre>
+
+        <p>Saving the scaler state is the line I forgot for two weeks. Mixed precision keeps a loss scale that adapts over training, and resuming without it means the first few steps after every restart run at a scale that has to re-find itself. Across four or five restarts that is real wasted work, hiding inside something that looks fine.</p>
+
+        <p><strong>Shrink the images until the pipeline is proven.</strong> This is the change that saved the project. For the entire first ten days I trained at 160×160 instead of 384×384. Not because 160 was good — it was not, it capped out around six points below where the final model landed — but because at 160 an epoch took 95 seconds instead of nine minutes, and I was not trying to get a number. I was trying to find out whether my augmentation was silently flipping labels, whether my validation split leaked, whether the class weights were applied at all. All of those questions have the same answer at 160 as at 384, and one of them costs a coffee break to ask. The same instinct later saved me two weeks, when I finally <a href="gpu-was-never-the-bottleneck.html">profiled instead of blaming the hardware</a>.</p>
+
+        <p>I found two bugs that way, neither of which I would have had the patience to chase at nine minutes an epoch. The augmentation pipeline was applying the normalization twice on the validation path. And the split was by file, not by source folder, which meant near-duplicate photographs of the same object were landing on both sides — the exact failure I later wrote up in more detail in <a href="right-for-the-wrong-reason.html">the post about a model that was right for the wrong reason</a>.</p>
+
+        <figure class="wide">
+          <img src="https://picsum.photos/seed/bluelink-small-2/1200/800" alt="A terminal window showing a training log with epoch timings, next to a plot of loss curves" width="1200" height="800" loading="lazy">
+          <figcaption><b>Fig. 1</b> Forty runs, most of them bad, all of them cheap. The three curves that mattered are somewhere in the middle of that mess.</figcaption>
+        </figure>
+
+        <h3>Faking a batch size I could not afford</h3>
+
+        <p>The batch size I wanted was 64. The batch size that fit in memory at full resolution was 8. Gradient accumulation closes that gap: eight forward and backward passes, each loss divided by eight, one optimizer step at the end. Gradients sum in the parameter buffers by default, which is normally the bug and here is the feature.</p>
+
+<pre><code>ACC = 8   # 8 x batch 8 = effective batch 64
+
+opt.zero_grad(set_to_none=True)
+for i, (x, y) in enumerate(loader):
+    with torch.autocast("cuda", dtype=torch.float16):
+        loss = criterion(model(x), y) / ACC
+    scaler.scale(loss).backward()
+    if (i + 1) % ACC == 0:
+        scaler.step(opt)
+        scaler.update()
+        opt.zero_grad(set_to_none=True)
+</code></pre>
+
+        <p>It is not free. Wall-clock per effective batch is worse than a real batch of 64, and anything that depends on true batch statistics — batch norm, most obviously — does not care how clever you were, because it still only ever sees eight examples at a time. I switched those layers to group norm and the training curve stopped wobbling. Mixed precision on top of that cut activation memory nearly in half and bought me back the resolution I had given up.</p>
+
+        <p>Before any run went overnight I checked three things, in this order, every time:</p>
+
+        <ul>
+          <li>Does one batch overfit to near-zero loss? If not, the model or the loss is wrong and the next eight hours are wasted.</li>
+          <li>Does a resume from the checkpoint reproduce the same validation number as the run that wrote it? If not, something is not in the state dict.</li>
+          <li>Is peak RAM under 6.5 GB with the browser closed? Anything above that and the OOM killer arrives at 4 a.m. and I lose the night.</li>
+        </ul>
+
+        <blockquote class="pull">The constraint did not make the work harder. It made me stop running experiments I could not explain the purpose of.<cite>From my project log, 2 March 2026</cite></blockquote>
+
+        <h2>Where the constraint made it better</h2>
+
+        <p>Here is the part I did not expect. Because nothing large would fit, I ended up with a small model — a trimmed convolutional backbone at roughly 3.8 million parameters — that trained end to end in about twenty minutes at the resolution I finally settled on.</p>
+
+        <p>Twenty minutes is a completely different research activity than six hours. Over the last three weeks of the project I ran forty-one experiments. Somebody with a proper machine would have run four careful, expensive, heavily deliberated ones. Mine were cheap enough to be curious with. I ran the same seed six times to find out how much of my improvement was noise, which turned out to be ±1.4 points, which quietly killed two &ldquo;improvements&rdquo; I had been about to write up. Nobody runs that experiment when it costs six hours. Everybody should.</p>
+
+        <p>The final number was two points below the best result in my batch, from a group with access to a lab machine. I am fine with that. I can tell you which parts of my model are load-bearing, because I removed each one and watched.</p>
+
+        <p>The frozen/ directory is still on my disk, 3.1 GB, untouched since 6 February. I have not re-downloaded that dataset once. The hotspot bill for March was ₹0 over the plan, which is the only metric in this entire project my roommates ever asked about.</p>
+
+      </div>
+    </div>
+  </article>
+
+  <div class="wrap pagination">
+    <div class="pagination__grid">
+      <a class="pagination__item pagination__item--prev" href="reading-papers-you-dont-understand.html">
+        <span class="pagination__dir">&larr; Newer</span>
+        <span class="pagination__title">On Reading Papers You Don&rsquo;t Understand Yet</span>
+      </a>
+      <a class="pagination__item pagination__item--next" href="right-for-the-wrong-reason.html">
+        <span class="pagination__dir">Older &rarr;</span>
+        <span class="pagination__title">Why My Model Was Right for the Wrong Reason</span>
+      </a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap grid site-foot__grid">
+    <div class="site-foot__brand">
+      <p class="site-foot__wordmark">Blue<br>Link</p>
+      <p class="colophon">Written &amp; hand-coded by Shadow_Lu<br>B.Tech CSE <span class="rule-inline">/</span> Notes from the terminal</p>
+    </div>
+    <nav class="site-foot__nav" aria-label="Footer">
+      <span class="site-foot__label">Pages</span>
+      <ul>
+        <li><a href="../index.html">Front</a></li>
+        <li><a href="../archive.html">Archive</a></li>
+        <li><a href="../about.html">About</a></li>
+      </ul>
+    </nav>
+    <div class="site-foot__note">
+      <span class="site-foot__label">Colophon</span>
+      <p class="colophon">Set in Fraunces &amp; Libre Franklin. Written in a text editor; no framework, no build step, no tracking. Photographs from picsum.photos. <span class="rule-inline">/</span> 2026</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

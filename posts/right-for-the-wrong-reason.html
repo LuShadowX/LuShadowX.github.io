@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why My Model Was Right for the Wrong Reason — Blue Link</title>
+<meta name="description" content="Ninety-four percent accuracy, and a model that had never once looked at the thing I was asking about.">
+<meta name="author" content="Shadow_Lu">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f2f1ed'/><rect x='9' y='9' width='14' height='14' fill='%230b34e8'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..700,0..100,0..1&family=Libre+Franklin:ital,wght@0,300..700;1,300..700&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("bluelink-theme");
+      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" data-progress aria-hidden="true"></div>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="wordmark" href="../index.html"><span class="mark" aria-hidden="true"></span>Blue Link</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../index.html">Front</a>
+      <a href="../archive.html">Archive</a>
+      <a href="../about.html">About</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.6v2.8M12 19.6v2.8M1.6 12h2.8M19.6 12h2.8M4.7 4.7l2 2M17.3 17.3l2 2M19.3 4.7l-2 2M6.7 17.3l-2 2"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <article>
+    <div class="wrap article-head">
+      <div class="article-head__label">
+        <span class="idx">08</span>
+        <p class="kicker">Machine Learning</p>
+        <p class="meta push">19 Mar 2026</p>
+      </div>
+      <h1 class="article-title">Why My Model Was Right for the Wrong Reason</h1>
+      <p class="deck">Ninety-four percent accuracy, and a model that had never once looked at the thing I was asking about.</p>
+      <div class="byline">
+        <span>By <strong>Shadow_Lu</strong></span>
+        <span>19 March 2026</span>
+        <span>9 min read</span>
+      </div>
+    </div>
+
+    <div class="wrap article-hero">
+      <figure class="frame frame--16x9">
+        <img src="https://picsum.photos/seed/bluelink-wrong/1600/900" alt="Close-up of a scanned photograph with a pale border and a faint watermark in one corner" width="1600" height="900">
+      </figure>
+    </div>
+
+    <div class="wrap">
+      <div class="prose">
+
+        <p class="lead">Ninety-four point two percent on the held-out split, on the fourth day of a project I had budgeted three weeks for. I remember the exact feeling, because I have not had it since without also feeling suspicious. The task was a four-class leaf disease classifier — healthy, plus three fungal conditions — assembled from two public archives and about 900 photographs I had taken myself in a field behind the campus. The baseline in the course notes was 81. I had 94.2 in four days and I spent that evening writing the introduction to my report.</p>
+
+        <p>The model was reading a border. Not the leaf. A thin grey scan edge and a faint institutional watermark in the bottom-right corner that appeared on every image of exactly one class, because that class came almost entirely from a single archive that stamped its exports. Two hundred and ten pixels of nothing, in the corner, and my network had found them by the end of the first epoch.</p>
+
+        <h2>How I found it, in the order I actually found it</h2>
+
+        <p>I did not find it because I was rigorous. I found it because the number was too good and a friend on my project team asked a question I could not answer: which class is it getting wrong? I opened the confusion matrix expecting the errors to be spread out. They were not. Three of the four classes were confused with each other at ordinary rates. The fourth was at 99.6, essentially perfect, and it was the one that any plant pathology reference will tell you is the hardest to distinguish visually from the healthy control.</p>
+
+        <p>Perfect performance on the hardest class is not a triumph. It is a smell.</p>
+
+        <p>So I ran an occlusion test, which is the cheapest interpretability tool there is and needs no library at all. Slide a grey square over the image, re-run the model, and record how much the score for the true class drops. If the square is covering something the model is using, the score falls. If it is covering something irrelevant, nothing happens.</p>
+
+<pre><code>import torch, torch.nn.functional as F
+
+@torch.no_grad()
+def occlusion(model, x, cls, size=48, stride=24):
+    base = F.softmax(model(x[None]), 1)[0, cls].item()
+    _, H, W = x.shape
+    heat = torch.zeros(H // stride, W // stride)
+    for i, top in enumerate(range(0, H - size, stride)):
+        for j, left in enumerate(range(0, W - size, stride)):
+            patch = x.clone()
+            patch[:, top:top + size, left:left + size] = 0.0
+            drop = base - F.softmax(
+                model(patch[None]), 1)[0, cls].item()
+            heat[i, j] = drop
+    return heat        # big values = model relies on this
+</code></pre>
+
+        <p>The result was the clearest experimental output I have ever produced, and I hated it. I blacked out the entire centre of the image — the whole leaf, every lesion, the thing the project was about — and the confidence for that class moved from 0.981 to 0.972. Nine thousandths. I blacked out a 48-pixel square in the bottom-right corner, containing no leaf whatsoever, and it fell to 0.244.</p>
+
+        <figure class="wide">
+          <img src="https://picsum.photos/seed/bluelink-wrong-2/1200/800" alt="A leaf photograph overlaid with a saliency heatmap, with the brightest region in the lower-right corner away from the leaf" width="1200" height="800" loading="lazy">
+          <figcaption><b>Fig. 1</b> The saliency map that ended the good version of the project. Everything the model cares about is in the corner, and there is no leaf in the corner.</figcaption>
+        </figure>
+
+        <p>A gradient saliency map afterwards said the same thing in prettier colours: a hot rectangle in the lower right, the rest of the frame near zero. I had a model that could have been replaced by four lines of code checking whether pixel (487, 502) was slightly lighter than its neighbours, and it would have scored about the same.</p>
+
+        <blockquote class="pull">A number that surprises you is a hypothesis. You are not allowed to report it until you have tried to kill it.<cite>Written on the whiteboard in our project room, and I do not know who wrote it</cite></blockquote>
+
+        <h2>The fix, and the number that replaced it</h2>
+
+        <p>Three changes, in this order. I cropped 24 pixels off every edge of every image before anything else touched it, which removed the scan border and the watermark together. I re-split the dataset by source archive rather than by file, so no archive could appear on both sides of the train/validation line — near-duplicates from the same export were leaking across the split as well, a second and independent problem I would not have gone looking for. And I added a random crop and a colour jitter aggressive enough that any surviving fixed artefact would stop being fixed.</p>
+
+        <p>Accuracy fell to 78.3 percent. Below the 81 baseline. I sat with that for about a day, and then I re-ran the occlusion test, and the heat map lit up along the leaf margin and over the lesion clusters, which is where a plant pathology textbook says to look. The 78 was real in a way the 94 had never been. Over the next two weeks it went to 84 through ordinary, boring work — a longer schedule, class weights for the imbalance, a bigger crop — and every point of that was earned.</p>
+
+        <p class="note">If you want to try one thing from this post, make it the occlusion test. It is forty lines, it needs no dependencies beyond the framework you already have, and running it on your best model takes under a minute. I now run it before I write down a result, not after somebody questions it.</p>
+
+        <p>What I actually took away is smaller and more uncomfortable than &ldquo;check for leakage&rdquo;. It is that I had a process for improving a number and no process at all for doubting one. Every tool I owned pointed the same direction: the training loop reported accuracy, the notebook plotted accuracy, my report template had a table with accuracy in it. Nothing in that stack was capable of telling me the model was looking at the wrong part of the image. I had built an apparatus that could only ever agree with me.</p>
+
+        <p>This is the same lesson from a different angle to the one I got from <a href="what-a-kaggle-bronze-taught-me.html">a mediocre Kaggle finish</a> — that a good score and a good model are two separate claims, and the second one needs its own evidence. It also connects to the split bug I described in <a href="small-models-slow-internet.html">the post about training on a cheap laptop</a>, which was the same mistake wearing a different hat.</p>
+
+        <p>The 78.3 model is the one in the report, and the 84 is what I defended in April. The old run is still on disk in a folder I named runs/2026-02-28-good/ before I knew better. I have not deleted it. Every so often I load its confusion matrix and look at that 99.6 again, to remind myself what a great result looks like from the outside.</p>
+
+      </div>
+    </div>
+  </article>
+
+  <div class="wrap pagination">
+    <div class="pagination__grid">
+      <a class="pagination__item pagination__item--prev" href="small-models-slow-internet.html">
+        <span class="pagination__dir">&larr; Newer</span>
+        <span class="pagination__title">Small Models, Slow Internet, Cheap Laptop</span>
+      </a>
+      <a class="pagination__item pagination__item--next" href="rewriting-my-notes-app-in-plain-html.html">
+        <span class="pagination__dir">Older &rarr;</span>
+        <span class="pagination__title">Rewriting My Notes App in Plain HTML</span>
+      </a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap grid site-foot__grid">
+    <div class="site-foot__brand">
+      <p class="site-foot__wordmark">Blue<br>Link</p>
+      <p class="colophon">Written &amp; hand-coded by Shadow_Lu<br>B.Tech CSE <span class="rule-inline">/</span> Notes from the terminal</p>
+    </div>
+    <nav class="site-foot__nav" aria-label="Footer">
+      <span class="site-foot__label">Pages</span>
+      <ul>
+        <li><a href="../index.html">Front</a></li>
+        <li><a href="../archive.html">Archive</a></li>
+        <li><a href="../about.html">About</a></li>
+      </ul>
+    </nav>
+    <div class="site-foot__note">
+      <span class="site-foot__label">Colophon</span>
+      <p class="colophon">Set in Fraunces &amp; Libre Franklin. Written in a text editor; no framework, no build step, no tracking. Photographs from picsum.photos. <span class="rule-inline">/</span> 2026</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

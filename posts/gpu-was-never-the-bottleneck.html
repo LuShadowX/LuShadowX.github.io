@@ -47,7 +47,7 @@
       <div class="article-head__label">
         <span class="idx">01</span>
         <p class="kicker">Systems</p>
-        <p class="meta" style="margin-left:auto">28 Jul 2026</p>
+        <p class="meta push">28 Jul 2026</p>
       </div>
       <h1 class="article-title">The GPU Was Never the Bottleneck</h1>
       <p class="deck">I spent two weeks convinced I needed a better card. The profiler had a different opinion, and it was written in the space between steps.</p>
@@ -136,6 +136,8 @@ for step, (x, y) in enumerate(loader):
         <p>Step time went from roughly 410ms to roughly 120ms. Same card, same batch size, same model, same driver. Nineteen minutes an epoch became a bit under six. The sawtooth flattened into something that mostly sits between 82% and 94%, which is not perfect but is no longer embarrassing.</p>
 
         <p class="note">If you only change one thing, change the <code>.item()</code>. It is free, it takes ten seconds, and on my setup it was worth about 90ms a step on its own — more than the worker count was.</p>
+
+        <p>I want to be fair to the version of me that had the tab open. The reasoning was not stupid, it was just untested. Training is the GPU-shaped part of the job, the card is the thing with the specs on the box, and every forum thread about slow training is full of people telling each other to buy more VRAM. Nobody replies “post your <code>nvidia-smi</code> output for one full epoch,” which is the only question that would have helped. I had a hypothesis, and instead of testing it I went shopping for evidence that supported it, which is not the same activity even though it feels similar from the inside.</p>
 
         <p>The uncomfortable part is the arithmetic. A 4090 might have given me a three or four times speedup for something north of ₹1,50,000. Reading the profiler for one afternoon gave me 3.4× for nothing. I had been ready to spend money to avoid learning where my time was going, and I had constructed a fairly convincing story about why that was reasonable.</p>
 

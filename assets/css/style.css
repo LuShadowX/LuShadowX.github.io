@@ -56,7 +56,7 @@
   /* --- measure & grid --------------------------------------------------- */
   --max:      1320px;
   --gutter:   1rem;
-  --measure:  68ch;
+  --measure:  33em;   /* ≈ 68 characters at the body size */
 
   /* --- motion ----------------------------------------------------------- */
   --fast: 160ms;
@@ -105,10 +105,12 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* Note: no `overflow-x: hidden` here or on body. It would break the sticky
+   header, and it hides layout bugs instead of fixing them. Nothing on this
+   site overflows horizontally down to 320px — that is checked, not assumed. */
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
-  overflow-x: hidden;
 }
 
 body {
@@ -119,7 +121,6 @@ body {
   font-size: var(--size-body);
   line-height: 1.65;
   font-weight: 400;
-  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-synthesis-weight: none;
@@ -301,9 +302,10 @@ a.title-link:hover { background-size: 100% 1px; }
 
 .site-head__inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s3);
+  gap: var(--s2) var(--s3);
   padding-block: var(--s3);
 }
 
@@ -356,6 +358,14 @@ a.title-link:hover { background-size: 100% 1px; }
   background: var(--link);
 }
 
+/* small screens: tighten the header so the toggle never leaves the viewport */
+@media (max-width: 30em) {
+  .wordmark { font-size: 1rem; }
+  .site-nav { gap: 0.7rem; }
+  .site-nav a { font-size: 0.75rem; letter-spacing: 0.1em; }
+  .theme-toggle { width: 2rem; height: 2rem; }
+}
+
 /* theme toggle: two glyphs, one swaps out */
 .theme-toggle {
   width: 2.25rem;
@@ -398,7 +408,11 @@ a.title-link:hover { background-size: 100% 1px; }
 
 /* the site name is literally set as a link — that is the whole idea */
 .masthead__title .lk {
-  box-shadow: inset 0 -0.055em 0 0 var(--link);
+  text-decoration: underline;
+  text-decoration-color: var(--link);
+  text-decoration-thickness: 0.035em;
+  text-underline-offset: 0.1em;
+  text-decoration-skip-ink: none;
 }
 
 .masthead__foot {
@@ -418,6 +432,8 @@ a.title-link:hover { background-size: 100% 1px; }
   letter-spacing: 0.02em;
   color: var(--muted);
   text-transform: uppercase;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* --------------------------------------------------------------------------
@@ -434,11 +450,18 @@ a.title-link:hover { background-size: 100% 1px; }
 .feature__body { grid-column: 1 / -1; }
 
 @media (min-width: 64em) {
-  .feature { align-items: start; }
-  .feature__media { grid-column: 1 / span 7; margin-top: var(--s7); }
-  .feature__body  { grid-column: 8 / -1; }
-  /* the headline breaks one gutter left, over the image edge */
-  .feature__title { margin-left: calc(var(--gutter) * -1.9); position: relative; }
+  .feature { align-items: stretch; }
+  .feature__media { grid-column: 1 / span 5; margin-top: var(--s7); }
+  .feature__body  { grid-column: 6 / -1; display: flex; flex-direction: column; }
+  /* the headline breaks left into the gutter — grid-breaking, never illegible */
+  .feature__title { margin-left: calc(var(--gutter) * -0.75); }
+  /* the date drops to the foot of the column, level with the base of the photo:
+     the air between them is the composition, not an accident */
+  .feature__body > .meta {
+    margin-top: auto;
+    padding-top: var(--s3);
+    border-top: 1px solid var(--rule);
+  }
 }
 
 .feature__label {
@@ -578,7 +601,9 @@ a:hover .frame img { transform: scale(1.03); filter: grayscale(0) contrast(1); }
 
 .entry .deck { font-size: 1.0625rem; max-width: 52ch; }
 
-.entry[hidden] { display: none; }
+/* [hidden] has to beat the display values the grid classes set */
+.entry[hidden],
+.feature[hidden] { display: none; }
 
 /* --- placements ------------------------------------------------------- */
 @media (min-width: 48em) {
@@ -759,8 +784,10 @@ a:hover .frame img { transform: scale(1.03); filter: grayscale(0) contrast(1); }
   padding-bottom: var(--s8);
 }
 
+/* the column sits just left of centre, so the pull-quotes and wide figures
+   have a margin to hang into */
 @media (min-width: 64em) {
-  .prose { margin-left: max(0px, calc((100% - var(--measure)) * 0.22)); }
+  .prose { margin-left: max(0px, calc((100% - var(--measure)) * 0.45)); }
 }
 
 .prose > * + * { margin-top: var(--s4); }
@@ -786,16 +813,16 @@ a:hover .frame img { transform: scale(1.03); filter: grayscale(0) contrast(1); }
   margin-top: var(--s6);
 }
 
-/* drop cap — three lines, set in the display face */
+/* drop cap — three lines deep, set in the display face */
 .prose > p.lead::first-letter {
   font-family: var(--display);
   font-variation-settings: "SOFT" 0, "WONK" 0, "opsz" 144;
   font-weight: 600;
   float: left;
-  font-size: 3.9em;
-  line-height: 0.78;
-  padding: 0.06em 0.09em 0 0;
-  margin-right: 0.02em;
+  font-size: 6.1em;
+  line-height: 0.68;
+  padding: 0.08em 0.07em 0 0;
+  margin-right: 0.01em;
 }
 
 .prose ul, .prose ol { padding-left: 1.35em; }
@@ -857,8 +884,18 @@ a:hover .frame img { transform: scale(1.03); filter: grayscale(0) contrast(1); }
   margin-top: var(--s3);
 }
 
-/* captioned figure — the caption hangs, never centres */
+/* captioned figure — the caption hangs, never centres.
+   Article photographs are greyscale like everything else: on this site the
+   only colour is a link. */
 .prose figure { margin: var(--s7) 0; }
+
+.prose figure img { filter: grayscale(1) contrast(1.04); }
+
+:root[data-theme="dark"] .prose figure img { filter: grayscale(1) contrast(0.96) brightness(0.86); }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .prose figure img { filter: grayscale(1) contrast(0.96) brightness(0.86); }
+}
 
 .prose figcaption {
   font-family: var(--text);
@@ -934,6 +971,7 @@ a:hover .frame img { transform: scale(1.03); filter: grayscale(0) contrast(1); }
 
 .pagination__item:hover .pagination__dir { color: var(--link); }
 .pagination__item[aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
+.pagination__item--prev { text-align: left; }
 .pagination__item--next { text-align: left; }
 
 @media (min-width: 48em) {
@@ -1100,10 +1138,14 @@ a:hover .frame img { transform: scale(1.03); filter: grayscale(0) contrast(1); }
 }
 
 .lost p { max-width: 44ch; font-size: var(--size-lede); }
+.lost__links { margin-top: var(--s5); }
 
 /* --------------------------------------------------------------------------
    17. UTILITY
    -------------------------------------------------------------------------- */
+
+/* pushes an item to the far end of a flex row (the "Latest" / date marks) */
+.push { margin-left: auto; }
 
 .visually-hidden {
   position: absolute;

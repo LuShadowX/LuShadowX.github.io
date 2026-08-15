@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Semester I Stopped Using an IDE — Blue Link</title>
+<meta name="description" content="Four months in a text editor and a terminal. What I lost, what I got back, and what I quietly reinstalled.">
+<meta name="author" content="Shadow_Lu">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f2f1ed'/><rect x='9' y='9' width='14' height='14' fill='%230b34e8'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..700,0..100,0..1&family=Libre+Franklin:ital,wght@0,300..700;1,300..700&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("bluelink-theme");
+      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" data-progress aria-hidden="true"></div>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="wordmark" href="../index.html"><span class="mark" aria-hidden="true"></span>Blue Link</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../index.html">Front</a>
+      <a href="../archive.html">Archive</a>
+      <a href="../about.html">About</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.6v2.8M12 19.6v2.8M1.6 12h2.8M19.6 12h2.8M4.7 4.7l2 2M17.3 17.3l2 2M19.3 4.7l-2 2M6.7 17.3l-2 2"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <article>
+    <div class="wrap article-head">
+      <div class="article-head__label">
+        <span class="idx">05</span>
+        <p class="kicker">Notebook</p>
+        <p class="meta push">15 May 2026</p>
+      </div>
+      <h1 class="article-title">The Semester I Stopped Using an IDE</h1>
+      <p class="deck">Four months in a text editor and a terminal. What I lost, what I got back, and what I quietly reinstalled.</p>
+      <div class="byline">
+        <span>By <strong>Shadow_Lu</strong></span>
+        <span>15 May 2026</span>
+        <span>8 min read</span>
+      </div>
+    </div>
+
+    <div class="wrap article-hero">
+      <figure class="frame frame--16x9">
+        <img src="https://picsum.photos/seed/bluelink-ide/1600/900" alt="A laptop open on a wooden desk beside a mug and a spiral notebook, screen showing plain text" width="1600" height="900">
+      </figure>
+    </div>
+
+    <div class="wrap">
+      <div class="prose">
+
+        <p class="lead">My laptop has eight gigabytes of RAM soldered to the board and no second slot, so that number is permanent. In the first week of January I was working on a Django project for a database systems course and the fan was audible from the next room. I opened the system monitor expecting a runaway migration, or a browser tab doing something stupid with video. Instead I found the IDE sitting at 2.4 GB resident with no file open and nothing running, quietly re-indexing a virtualenv it had already indexed twice that morning. I closed it. I did not open it again until the second week of May.</p>
+
+        <p>This is not an argument that IDEs are bad, and it is definitely not an argument that you should do this. I had a specific constraint and I made a specific trade. What I want to write down is what changed over four months, including the parts where I got slower and stayed slower, because those get quietly left out of posts like this one.</p>
+
+        <p>The replacement was a plain editor: syntax highlighting, a file tree, a fuzzy file-open. No language server, no project index, no inline squiggles. Everything the IDE had been doing for me now had to be something I typed. That sounds worse than it was. Almost all of it is three tools.</p>
+
+        <p>ripgrep replaced find-usages. On the course codebase — 41,000 lines across two apps — searching every Python file for a symbol took about 90 milliseconds, which is less time than the IDE&rsquo;s search dialog used to take to appear. ctags replaced jump-to-definition, badly, and I will come back to that. Print statements replaced the debugger, and that is the part I got wrong.</p>
+
+<pre><code>#!/bin/sh
+# tags.sh — re-run after every pull, ~2s on this repo
+ctags -R --languages=python \
+      --exclude=.venv --exclude=migrations .
+
+# the two commands I typed forty times a day
+rg -n --type py 'def build_user_context'
+rg -n -C3 'UserContext\(' app/
+</code></pre>
+
+        <p>The startup number is the one that actually surprised me. Editor open to first keystroke: under a second, cold, every time. The IDE on the same machine took between eleven and nineteen seconds depending on whether it re-indexed on launch. I had stopped noticing that. Once it was gone I noticed how often I had avoided opening a project simply because opening it was an event.</p>
+
+        <h2>What actually improved</h2>
+
+        <p>Two things. Only two, but both were larger than I expected.</p>
+
+        <p>The first is that I started reading code paths instead of teleporting through them. When jump-to-definition is one keystroke you arrive inside a function with no memory of the route. When it is a grep, you see the six other places that symbol appears on the way to the one you wanted. In week three I was chasing a serialization bug and the search showed me that the field name I was hunting also lived in a fixtures file nobody had touched since October. That file was the bug. A jump would have flown straight over it.</p>
+
+        <p>The second is the standard library. With no autocomplete listing every method on an object, I either remembered the argument order of strptime or I opened the docs. I opened the docs constantly in January. By March I was opening them much less, and not because I had gotten sloppier about checking. The same thing happened with pathlib, with itertools, with the difference between a sort key and functools.cmp_to_key. None of that arrived because I was disciplined. It arrived because the cheap alternative had been removed.</p>
+
+        <figure>
+          <img src="https://picsum.photos/seed/bluelink-ide-2/1200/800" alt="A dim desk lit by a monitor, showing a single editor pane and two terminal tabs beside a paper notebook" width="1200" height="800" loading="lazy">
+          <figcaption><b>Fig. 1</b> The entire environment in March: one editor pane, two terminal tabs, and a paper notebook for the things grep could not answer.</figcaption>
+        </figure>
+
+        <p>Working through Django&rsquo;s middleware by grep taught me the same thing I later wrote up about <a href="reading-papers-you-dont-understand.html">reading papers I did not understand yet</a>: keep going, and write down what confused you.</p>
+
+        <blockquote class="pull">Friction is not the same thing as learning. On this machine it turned out to be a reliable substitute.<cite>Note in my own commit message, 12 February 2026</cite></blockquote>
+
+        <h2>What got worse, and stayed worse</h2>
+
+        <p>Refactor-rename. In February I renamed get_user_context to build_user_context across twenty-two files with sed and a great deal of confidence. It worked, except that the old name also existed as a string key in a template context dictionary and as the target of a monkeypatch in one test. Neither is a Python reference, so neither turned up when I searched for the call. The failure surfaced as a KeyError three layers away from anything I had edited, and it cost me most of an evening. A real language server would have refused to touch the string and told me why.</p>
+
+        <p>Jump-to-definition in code I did not write. This is the one I had underestimated most. Navigating my own project by search is fine, because I know its vocabulary. Navigating a framework&rsquo;s request handling for the first time is not fine, because ctags hands you every definition with that name and no idea which one is live at runtime. I lost an hour to two different get_response methods in the same source tree. In familiar code the terminal is enough. In a stranger&rsquo;s code, an index is not a luxury.</p>
+
+        <p>And the debugger. I told myself for eight weeks that print statements were sufficient, and for most bugs they genuinely are. Then I hit a threading problem in a scraper where the failure only appeared under concurrency, and the prints shifted the timing enough to hide it. A print is an observation that modifies the thing observed. I switched to breakpoint() and pdb, which I should have done in week one — it was in the standard library the entire time, and the fact that I had filed &ldquo;debugger&rdquo; under &ldquo;IDE feature&rdquo; says more about how I learned to program than about any tool.</p>
+
+        <p class="note">If you try any of this, start with pdb rather than prints. It ships with Python, it takes about twenty minutes to become useful with, and <a href="https://docs.python.org/3/library/pdb.html">the pdb documentation</a> is short enough to read in one sitting.</p>
+
+        <p>In April I reinstalled the full IDE anyway. Not for editing — for one thing, its visual debugger, on a memory bug in a data pipeline where I needed to watch four variables change across stack frames at the same time. Twenty minutes to find what I had been guessing at for two days. Then I quit it.</p>
+
+        <p>It is still installed. I open it maybe twice a month, always for frames I cannot hold in my head at once, and I close it when I am done, because it is still 2.4 GB and I still have eight. The rest of the time it is the editor, two terminal tabs, and the same tags.sh from January. My editor config file is thirty-four lines long. That is the whole environment, and I have not needed a thirty-fifth line yet.</p>
+
+      </div>
+    </div>
+  </article>
+
+  <div class="wrap pagination">
+    <div class="pagination__grid">
+      <a class="pagination__item pagination__item--prev" href="what-a-kaggle-bronze-taught-me.html">
+        <span class="pagination__dir">&larr; Newer</span>
+        <span class="pagination__title">What a Kaggle Bronze Actually Taught Me</span>
+      </a>
+      <a class="pagination__item pagination__item--next" href="reading-papers-you-dont-understand.html">
+        <span class="pagination__dir">Older &rarr;</span>
+        <span class="pagination__title">On Reading Papers You Don&rsquo;t Understand Yet</span>
+      </a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap grid site-foot__grid">
+    <div class="site-foot__brand">
+      <p class="site-foot__wordmark">Blue<br>Link</p>
+      <p class="colophon">Written &amp; hand-coded by Shadow_Lu<br>B.Tech CSE <span class="rule-inline">/</span> Notes from the terminal</p>
+    </div>
+    <nav class="site-foot__nav" aria-label="Footer">
+      <span class="site-foot__label">Pages</span>
+      <ul>
+        <li><a href="../index.html">Front</a></li>
+        <li><a href="../archive.html">Archive</a></li>
+        <li><a href="../about.html">About</a></li>
+      </ul>
+    </nav>
+    <div class="site-foot__note">
+      <span class="site-foot__label">Colophon</span>
+      <p class="colophon">Set in Fraunces &amp; Libre Franklin. Written in a text editor; no framework, no build step, no tracking. Photographs from picsum.photos. <span class="rule-inline">/</span> 2026</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

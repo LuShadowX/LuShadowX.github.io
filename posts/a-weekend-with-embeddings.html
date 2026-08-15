@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Weekend With Embeddings and a Bad Idea — Blue Link</title>
+<meta name="description" content="A vector search over my own notes, built badly on purpose, and the one thing it got surprisingly right.">
+<meta name="author" content="Shadow_Lu">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f2f1ed'/><rect x='9' y='9' width='14' height='14' fill='%230b34e8'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..700,0..100,0..1&family=Libre+Franklin:ital,wght@0,300..700;1,300..700&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("bluelink-theme");
+      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" data-progress aria-hidden="true"></div>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="wordmark" href="../index.html"><span class="mark" aria-hidden="true"></span>Blue Link</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../index.html">Front</a>
+      <a href="../archive.html">Archive</a>
+      <a href="../about.html">About</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.6v2.8M12 19.6v2.8M1.6 12h2.8M19.6 12h2.8M4.7 4.7l2 2M17.3 17.3l2 2M19.3 4.7l-2 2M6.7 17.3l-2 2"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <article>
+    <div class="wrap article-head">
+      <div class="article-head__label">
+        <span class="idx">10</span>
+        <p class="kicker">Code</p>
+        <p class="meta push">31 Jan 2026</p>
+      </div>
+      <h1 class="article-title">A Weekend With Embeddings and a Bad Idea</h1>
+      <p class="deck">A vector search over my own notes, built badly on purpose, and the one thing it got surprisingly right.</p>
+      <div class="byline">
+        <span>By <strong>Shadow_Lu</strong></span>
+        <span>31 January 2026</span>
+        <span>7 min read</span>
+      </div>
+    </div>
+
+    <div class="wrap article-hero">
+      <figure class="frame frame--16x9">
+        <img src="https://picsum.photos/seed/bluelink-embeddings/1600/900" alt="A wall of small filing-cabinet drawers, most unlabelled, photographed straight on." width="1600" height="900">
+      </figure>
+    </div>
+
+    <div class="wrap">
+      <div class="prose">
+        <p class="lead">Over a long weekend in January I put a semantic search over my own notes. Nineteen hundred markdown files, going back to first year, most of them written at night and named things like <code>tmp2.md</code>. The bad idea in the title is not the search — the search was fine. The bad idea was that I set out to build it wrong on purpose, skipping every piece of infrastructure the tutorials insisted on, to find out which of them I would actually miss. I missed almost none of them, and I was wrong about which part would be useful.</p>
+
+        <p>The corpus is a folder called <code>notes/</code> that came out of the app <a href="rewriting-my-notes-app-in-plain-html.html">I rewrote later that February</a>, plus everything I had exported from various other places over three years. 1,900 files, 3.4MB of text total. That number matters, because it is the number the whole design falls out of.</p>
+
+        <p>The model is <code>all-MiniLM-L6-v2</code> from <a href="https://sbert.net/">sentence-transformers</a>. Six layers, 384 dimensions, about 90MB to download, which over my phone hotspot was a nine-minute wait and a decision I thought about before making. It runs on CPU on an 8GB laptop without any drama, which is the entire reason I picked it over anything larger.</p>
+
+        <p>Then the part I was told not to do. Every guide reaches for a vector database around this point — an index, a server, a client library, a schema. I did not install one. Nineteen hundred documents, even chunked, is a matrix small enough to hold in memory and multiply against directly, so I wrote the search as one line of numpy and stopped.</p>
+
+<pre><code>import numpy as np
+
+E = np.load("emb.npy")          # (4312, 384) float32
+E /= np.linalg.norm(E, axis=1, keepdims=True)
+
+def search(q, k=8):
+    v = model.encode([q])[0]
+    v /= np.linalg.norm(v)
+    return np.argsort(-(E @ v))[:k]
+</code></pre>
+
+        <p>With the rows pre-normalised, a dot product is cosine similarity, and a matrix of 4,312 by 384 float32 is 6.6MB — it fits in cache-adjacent memory and it does not care. A query takes about 9 milliseconds end to end on my laptop, and roughly 7 of those are the model encoding the query string. The search itself is noise. An approximate index would have made the fast part faster and left the slow part alone.</p>
+
+        <blockquote class="pull">The index was 6.6 megabytes. I had been about to run a database server to look things up inside a file smaller than one photograph.<cite>A note I wrote to myself on the Saturday</cite></blockquote>
+
+        <h2>Chunking was the only decision that mattered</h2>
+
+        <p>I tried two ways of splitting the files, because the first one felt obvious and turned out to be worse.</p>
+
+        <p>Splitting by blank line — one chunk per paragraph — gave me 11,842 chunks. It also gave me a lot of chunks like “so this didn’t work either” and “TODO: check this”, floating with no context at all. Those short orphan chunks were the ones that kept surfacing in results, because a two-line fragment is semantically close to almost any vague query. My top-8 was full of them.</p>
+
+        <p>Splitting on <code>##</code> headings instead gave 4,312 chunks, each averaging around 800 characters, and each one carrying the heading itself into the embedded text so the section title contributes to the vector.</p>
+
+<pre><code>def chunks(md):
+    out, buf = [], []
+    for line in md.splitlines():
+        if line.startswith("## ") and buf:
+            out.append("\n".join(buf))
+            buf = []
+        buf.append(line)
+    if buf:
+        out.append("\n".join(buf))
+    return out
+</code></pre>
+
+        <p>Nine lines, and it beat the paragraph version on every query I tried. I had assumed smaller chunks meant more precise retrieval. What actually happened is that smaller chunks meant more chunks with nothing in them worth matching.</p>
+
+        <p class="note">Embedding all 4,312 chunks took 6 minutes 40 seconds on CPU at batch size 32, with the laptop fan at full. I ran it three times over the weekend and that was the total cost of the whole project.</p>
+
+        <figure class="wide">
+          <img src="https://picsum.photos/seed/bluelink-embeddings-2/1200/800" alt="Overlapping paper receipts pinned to a corkboard, some faded, none in any order." width="1200" height="800" loading="lazy">
+          <figcaption><b>Fig. 1</b> The paragraph-level chunks. Individually meaningless, collectively enough to drown a top-8.</figcaption>
+        </figure>
+
+        <h2>It was good at the wrong question</h2>
+
+        <p>Here is what I built it for: typing “that thing about learning rate warmup” and getting the note back. Here is how that went — mediocre. Maybe six times out of ten it found the right note. The other four it found something adjacent and plausible, and I would page through eight results, not find it, and fall back to <code>grep -ri "warmup" notes/</code>, which took under a second and was right every time. For find-the-note-about-X, on a corpus this size, with my own vocabulary that I chose and remember, plain substring search is genuinely hard to beat.</p>
+
+        <p>What I did not expect was the other direction. I added a second mode almost as an afterthought — pass an existing chunk’s vector as the query instead of typing anything — and that one was good. Not “interesting demo” good. Actually useful.</p>
+
+        <p>I opened a note from October about a validation split that was leaking, ran the similar-to-this query, and got back three things: a note from March describing what I now recognise as the same bug in a different project, a half-page of confused writing from first year about why shuffling before splitting is wrong, and a link dump I had forgotten existed. None of those three shared a keyword with the October note. I had used different words each time, because I did not know what to call the problem until the third occasion.</p>
+
+        <p>That reframed what the tool was for. It is not a search box. It is a “have I been here before” button, and it answers a question I could not phrase, which is exactly the question keyword search cannot help with. I now run it after finishing a note rather than when I am looking for one.</p>
+
+        <p>The whole thing is 140 lines of Python and a 6.6MB <code>.npy</code> file that I rebuild by hand every few weeks. There is no incremental update, no watcher, no server. When I add notes, the index is stale until I remember to run the script, and I usually remember about eleven days late.</p>
+      </div>
+    </div>
+  </article>
+
+  <div class="wrap pagination">
+    <div class="pagination__grid">
+      <a class="pagination__item pagination__item--prev" href="rewriting-my-notes-app-in-plain-html.html">
+        <span class="pagination__dir">&larr; Newer</span>
+        <span class="pagination__title">Rewriting My Notes App in Plain HTML</span>
+      </a>
+      <a class="pagination__item pagination__item--next" href="../archive.html">
+        <span class="pagination__dir">The archive &rarr;</span>
+        <span class="pagination__title">Everything, by date</span>
+      </a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap grid site-foot__grid">
+    <div class="site-foot__brand">
+      <p class="site-foot__wordmark">Blue<br>Link</p>
+      <p class="colophon">Written &amp; hand-coded by Shadow_Lu<br>B.Tech CSE <span class="rule-inline">/</span> Notes from the terminal</p>
+    </div>
+    <nav class="site-foot__nav" aria-label="Footer">
+      <span class="site-foot__label">Pages</span>
+      <ul>
+        <li><a href="../index.html">Front</a></li>
+        <li><a href="../archive.html">Archive</a></li>
+        <li><a href="../about.html">About</a></li>
+      </ul>
+    </nav>
+    <div class="site-foot__note">
+      <span class="site-foot__label">Colophon</span>
+      <p class="colophon">Set in Fraunces &amp; Libre Franklin. Written in a text editor; no framework, no build step, no tracking. Photographs from picsum.photos. <span class="rule-inline">/</span> 2026</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes From Three Weeks Inside a Dataloader — Blue Link</title>
+<meta name="description" content="Everything I learned by refusing to move on from a single function that was, on paper, already working.">
+<meta name="author" content="Shadow_Lu">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f2f1ed'/><rect x='9' y='9' width='14' height='14' fill='%230b34e8'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..700,0..100,0..1&family=Libre+Franklin:ital,wght@0,300..700;1,300..700&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("bluelink-theme");
+      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" data-progress aria-hidden="true"></div>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="wordmark" href="../index.html"><span class="mark" aria-hidden="true"></span>Blue Link</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../index.html">Front</a>
+      <a href="../archive.html">Archive</a>
+      <a href="../about.html">About</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.6v2.8M12 19.6v2.8M1.6 12h2.8M19.6 12h2.8M4.7 4.7l2 2M17.3 17.3l2 2M19.3 4.7l-2 2M6.7 17.3l-2 2"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <article>
+    <div class="wrap article-head">
+      <div class="article-head__label">
+        <span class="idx">02</span>
+        <p class="kicker">Machine Learning</p>
+        <p class="meta push">09 Jul 2026</p>
+      </div>
+      <h1 class="article-title">Notes From Three Weeks Inside a Dataloader</h1>
+      <p class="deck">Everything I learned by refusing to move on from a single function that was, on paper, already working.</p>
+      <div class="byline">
+        <span>By <strong>Shadow_Lu</strong></span>
+        <span>9 July 2026</span>
+        <span>11 min read</span>
+      </div>
+    </div>
+
+    <div class="wrap article-hero">
+      <figure class="frame frame--16x9">
+        <img src="https://picsum.photos/seed/bluelink-dataloader/1600/900" alt="Identical stacked crates on a warehouse conveyor, each one indistinguishable from the last." width="1600" height="900">
+      </figure>
+    </div>
+
+    <div class="wrap">
+      <div class="prose">
+        <p class="lead">My validation loss curve was beautiful. That was the problem, although it took me eleven days to phrase it that way. It came down almost monotonically, epoch after epoch, with none of the small ugly bumps that every curve I had ever seen in a paper or a repo seemed to have. I showed it to a senior in my lab and he said “nice” and I felt good about it for another week.</p>
+
+        <p>The function at the centre of this is forty lines long. It is a <code>__getitem__</code>. It reads an index, pulls a record, applies a random crop and a random horizontal flip, normalises, returns a tensor and a label. I wrote it in March, it ran without errors, and I did not look at it again until June because things that do not raise exceptions are invisible.</p>
+
+        <h2>The augmentations were random exactly once</h2>
+
+        <p>Here is what I had. I have not cleaned it up for the post; this is the version from commit <code>4b1c9ee</code>.</p>
+
+<pre><code>class Frames(Dataset):
+    def __getitem__(self, i):
+        img = self.images[i]              # HWC uint8
+        h, w = img.shape[:2]
+        y = np.random.randint(0, h - 224)
+        x = np.random.randint(0, w - 224)
+        img = img[y:y+224, x:x+224]
+        if np.random.rand() &lt; 0.5:
+            img = img[:, ::-1]
+        return self.to_tensor(img), self.labels[i]
+</code></pre>
+
+        <p>Everything in there uses <code>np.random</code>. PyTorch gives each worker process its own <code>torch</code> seed when it forks, and it is careful and explicit about that in the <a href="https://pytorch.org/docs/stable/data.html">data docs</a>. It does not, and cannot, reseed numpy for you. So all six of my workers inherited the parent process&rsquo;s numpy RNG state at fork time, in identical copies, and each one walked the same sequence of “random” numbers.</p>
+
+        <p>Then I made it worse with a good idea. I had turned on <code>persistent_workers=True</code> the month before, to kill the per-epoch respawn cost. That meant the workers were not re-forked between epochs — they just kept going with the state they had. Which sounds fine, and mostly is, except that combined with a fixed shuffle order it meant sample 4,102 got the same crop coordinates in epoch nine that it got in epoch two.</p>
+
+        <p>So my model saw roughly one sixth of the augmentation diversity I thought it was getting, and saw the same one-sixth over and over. It memorised a fixed set of crops. Validation loss was smooth because there was nothing noisy happening. The dataset had quietly stopped being a dataset and become a slideshow.</p>
+
+        <blockquote class="pull">The augmentation was random. It was just random once, in March, and I had been replaying that afternoon ever since.<cite>The commit message on 6d0a71f, unedited</cite></blockquote>
+
+        <p>The fix is four lines and it is in the documentation, which I had read, in the sense that my eyes had been on it.</p>
+
+<pre><code>def worker_init_fn(worker_id):
+    info = torch.utils.data.get_worker_info()
+    seed = (info.seed + worker_id) % (2**32)
+    np.random.seed(seed)
+    random.seed(seed)
+
+loader = DataLoader(..., worker_init_fn=worker_init_fn)
+</code></pre>
+
+        <p>After that, validation loss got worse and bumpier and the model got better. Top-1 on my held-out split went from 71.4% to 76.9% over the same number of epochs. I want to be clear that the pretty curve was the symptom and I had been treating it as the reward.</p>
+
+        <figure>
+          <img src="https://picsum.photos/seed/bluelink-dataloader-2/1200/800" alt="A photocopier mid-run with a tray of pages that are all the same page." width="1200" height="800" loading="lazy">
+          <figcaption><b>Fig. 1</b> Six workers, one RNG state, one epoch&rsquo;s worth of variety spread thinly over forty.</figcaption>
+        </figure>
+
+        <h2>Nine hundred megabytes that would not stop growing</h2>
+
+        <p>The second problem I found because I was already in there. Memory. With <code>num_workers=6</code>, resident memory climbed from about 1.1GB at the start of training to over 5GB by the end of the second epoch, and on my 8GB machine that ended in the OOM killer.</p>
+
+        <p><code>self.images</code> was a Python list of about 62,000 numpy arrays, roughly 900MB in total. Fork gives every child a copy-on-write view of that, which sounds free. It is not free, because touching a Python object touches its reference count, and the refcount lives in the same page as the object header. Read an element, and you have written to that page, and the kernel copies it. Iterate through the whole dataset and you have gradually un-shared all 900MB, six times over.</p>
+
+        <p>Things I ruled out first, in order, over about four days:</p>
+
+        <ol>
+          <li>A leak in my training loop — no, memory was flat with <code>num_workers=0</code>.</li>
+          <li>Tensors being retained by the loss accumulator — no, I had already fixed that one.</li>
+          <li>The queue between workers and the main process backing up — plausible, and wrong; the queue depth was fine.</li>
+        </ol>
+
+        <p>The fix was to stop storing Python objects. One contiguous <code>uint8</code> array of shape <code>(62000, 256, 256, 3)</code> memory-mapped from disk, plus a small array of labels. Slicing into a numpy array does not touch a per-element refcount, so the pages stay shared. Peak memory with six workers is now 1.6GB and it does not move.</p>
+
+        <p class="note">If you cannot avoid a Python container, a <code>np.array</code> of offsets into one big buffer works too, and is easier to build incrementally than a memmap.</p>
+
+        <h3>What three weeks bought</h3>
+
+        <p>No new architecture. No new paper read. One dataset class, rewritten twice, and a habit I did not have before: when a number looks good, ask what would have to be broken for it to look that good.</p>
+
+        <p>I still do not fully trust that file. Last week I added an assertion that logs the crop coordinates of sample 0 on every epoch, and prints a warning if two consecutive epochs match. It has never fired. I have left it in anyway, because it costs nothing and because <a href="gpu-was-never-the-bottleneck.html">the last time I assumed a boring layer was fine</a> it cost me two weeks and very nearly a graphics card.</p>
+      </div>
+    </div>
+  </article>
+
+  <div class="wrap pagination">
+    <div class="pagination__grid">
+      <a class="pagination__item pagination__item--prev" href="gpu-was-never-the-bottleneck.html">
+        <span class="pagination__dir">&larr; Newer</span>
+        <span class="pagination__title">The GPU Was Never the Bottleneck</span>
+      </a>
+      <a class="pagination__item pagination__item--next" href="attention-is-cheaper-than-you-think.html">
+        <span class="pagination__dir">Older &rarr;</span>
+        <span class="pagination__title">Attention Is Cheaper Than You Think (Until It Isn&rsquo;t)</span>
+      </a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap grid site-foot__grid">
+    <div class="site-foot__brand">
+      <p class="site-foot__wordmark">Blue<br>Link</p>
+      <p class="colophon">Written &amp; hand-coded by Shadow_Lu<br>B.Tech CSE <span class="rule-inline">/</span> Notes from the terminal</p>
+    </div>
+    <nav class="site-foot__nav" aria-label="Footer">
+      <span class="site-foot__label">Pages</span>
+      <ul>
+        <li><a href="../index.html">Front</a></li>
+        <li><a href="../archive.html">Archive</a></li>
+        <li><a href="../about.html">About</a></li>
+      </ul>
+    </nav>
+    <div class="site-foot__note">
+      <span class="site-foot__label">Colophon</span>
+      <p class="colophon">Set in Fraunces &amp; Libre Franklin. Written in a text editor; no framework, no build step, no tracking. Photographs from picsum.photos. <span class="rule-inline">/</span> 2026</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>
