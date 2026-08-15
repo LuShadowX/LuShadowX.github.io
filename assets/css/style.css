@@ -27,6 +27,11 @@
   --link-wash:    rgba(11, 52, 232, 0.10);
   --link-veil:    rgba(11, 52, 232, 0.28);
 
+  /* --- the identity blues (logotype and mark only) ---------------------- */
+  --brand-1:      #16217a;
+  --brand-2:      #1f31c4;
+  --brand-3:      #3d55f0;
+
   /* --- type ------------------------------------------------------------- */
   --display: "Fraunces", "Iowan Old Style", Georgia, "Times New Roman", serif;
   --text:    "Libre Franklin", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -82,6 +87,9 @@
   --link:        #8aa4ff;   /* 7.5:1 */
   --link-wash:   rgba(138, 164, 255, 0.14);
   --link-veil:   rgba(138, 164, 255, 0.34);
+  --brand-1:     #3b56e8;
+  --brand-2:     #5570ff;
+  --brand-3:     #8ea3ff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -96,6 +104,9 @@
     --link:        #8aa4ff;
     --link-wash:   rgba(138, 164, 255, 0.14);
     --link-veil:   rgba(138, 164, 255, 0.34);
+    --brand-1:     #3b56e8;
+    --brand-2:     #5570ff;
+    --brand-3:     #8ea3ff;
   }
 }
 
@@ -309,22 +320,80 @@ a.title-link:hover { background-size: 100% 1px; }
   padding-block: var(--s3);
 }
 
-.wordmark {
-  font-family: var(--display);
-  font-variation-settings: "SOFT" 0, "WONK" 1, "opsz" 40;
-  font-weight: 600;
-  font-size: 1.0625rem;
-  letter-spacing: -0.01em;
+/* --- the identity ------------------------------------------------------
+   The mark and the logotype are drawn in assets/img/*.svg as solid shapes
+   and pulled in as CSS masks. The colour therefore comes from the tokens
+   above, which is how the logo follows the light/dark toggle from one file
+   instead of two. */
+
+.brand-fill {
+  background-image: linear-gradient(96deg,
+    var(--brand-1) 0%, var(--brand-2) 46%, var(--brand-3) 100%);
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: left center;
+          mask-position: left center;
+  -webkit-mask-size: contain;
+          mask-size: contain;
+}
+
+.brand__mark {
+  -webkit-mask-image: url(../img/mark.svg);
+          mask-image: url(../img/mark.svg);
+}
+
+.brand__type,
+.wordmark-xl {
+  -webkit-mask-image: url(../img/wordmark.svg);
+          mask-image: url(../img/wordmark.svg);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.brand__mark { display: block; width: 15px; height: 26px; flex: none; }
+.brand__type { display: block; width: 127px; height: 22px; flex: none; }
+
+/* the masthead logotype, and its smaller twin in the footer */
+.wordmark-xl {
+  display: block;
+  width: 100%;
+  aspect-ratio: 728 / 126;
+}
+
+.masthead__title--brand { font-size: 0; line-height: 0; }
+
+.wordmark-xl--foot { width: min(100%, 300px); margin-bottom: var(--s3); }
+
+/* the accessible name, and the fallback if masks are unsupported */
+.brand__text {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
-.wordmark .mark {
-  display: inline-block;
-  width: 0.45em;
-  height: 0.45em;
-  background: var(--link);
-  margin-right: 0.45em;
-  vertical-align: 0.06em;
+@supports not ((-webkit-mask-image: url("#m")) or (mask-image: url("#m"))) {
+  .brand__mark, .brand__type, .wordmark-xl { display: none; }
+
+  .brand__text {
+    position: static;
+    width: auto; height: auto;
+    margin: 0;
+    clip-path: none;
+    font-family: var(--display);
+    font-variation-settings: "SOFT" 0, "WONK" 1, "opsz" 40;
+    font-weight: 600;
+    color: var(--brand-2);
+  }
+
+  .masthead__title--brand { font-size: var(--size-masthead); line-height: 0.84; }
+  .site-foot__wordmark .brand__text { font-size: clamp(2.25rem, 6vw, 3.75rem); }
 }
 
 .site-nav {
@@ -360,7 +429,9 @@ a.title-link:hover { background-size: 100% 1px; }
 
 /* small screens: tighten the header so the toggle never leaves the viewport */
 @media (max-width: 30em) {
-  .wordmark { font-size: 1rem; }
+  .brand { gap: 0.45rem; }
+  .brand__mark { width: 13px; height: 23px; }
+  .brand__type { width: 104px; height: 18px; }
   .site-nav { gap: 0.7rem; }
   .site-nav a { font-size: 0.75rem; letter-spacing: 0.1em; }
   .theme-toggle { width: 2rem; height: 2rem; }
@@ -404,15 +475,6 @@ a.title-link:hover { background-size: 100% 1px; }
   letter-spacing: -0.045em;
   margin: 0;
   text-transform: uppercase;
-}
-
-/* the site name is literally set as a link — that is the whole idea */
-.masthead__title .lk {
-  text-decoration: underline;
-  text-decoration-color: var(--link);
-  text-decoration-thickness: 0.035em;
-  text-underline-offset: 0.1em;
-  text-decoration-skip-ink: none;
 }
 
 .masthead__foot {
@@ -1073,13 +1135,8 @@ a:hover .frame img { transform: scale(1.03); filter: grayscale(0) contrast(1); }
 }
 
 .site-foot__wordmark {
-  font-family: var(--display);
-  font-variation-settings: "SOFT" 0, "WONK" 1, "opsz" 144;
-  font-weight: 500;
-  font-size: clamp(2.25rem, 6vw, 3.75rem);
-  line-height: 0.9;
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
+  font-size: 0;
+  line-height: 0;
   margin-bottom: var(--s3);
 }
 

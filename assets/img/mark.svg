@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="220 5 260 460" width="260" height="460">
+  <!-- Blue Link monogram: three blades on a common rake, merging into a swept
+       base. Solid black on transparent — used as a CSS mask, so the colour is
+       set in the stylesheet and follows the light/dark toggle. -->
+  <g fill="#000">
+    <!-- long blade, running into the base -->
+    <polygon points="348,15 392,15 273.9,454 229.9,454"/>
+    <!-- second blade, held off by a hairline gap -->
+    <polygon points="378,95 412,95 364.9,270 330.9,270"/>
+    <!-- third blade, shortest -->
+    <polygon points="406,145 440,145 398.3,300 364.3,300"/>
+    <!-- swept base -->
+    <polygon points="229.9,414 470,300 470,340 229.9,454"/>
+  </g>
+</svg>
