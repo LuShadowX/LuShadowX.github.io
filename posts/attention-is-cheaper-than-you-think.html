@@ -7,7 +7,7 @@
 <meta name="description" content="The quadratic term gets all the blame. On a 4GB card, the real cost was somewhere much more boring.">
 <meta name="author" content="Shadow_Lu">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'><rect%20width='32'%20height='32'%20fill='%23f2f1ed'/><g%20transform='translate(-3.13,3.18)%20scale(0.0547)'%20fill='%230b34e8'><polygon%20points='348,15%20392,15%20273.9,454%20229.9,454'/><polygon%20points='378,95%20412,95%20364.9,270%20330.9,270'/><polygon%20points='406,145%20440,145%20398.3,300%20364.3,300'/><polygon%20points='229.9,414%20470,300%20470,340%20229.9,454'/></g></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'><rect%20width='32'%20height='32'%20fill='%23f6f2e9'/><g%20transform='translate(-3.13,3.18)%20scale(0.0547)'%20fill='%230b34e8'><polygon%20points='348,15%20392,15%20273.9,454%20229.9,454'/><polygon%20points='378,95%20412,95%20364.9,270%20330.9,270'/><polygon%20points='406,145%20440,145%20398.3,300%20364.3,300'/><polygon%20points='229.9,414%20470,300%20470,340%20229.9,454'/></g></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..700,0..100,0..1&family=Libre+Franklin:ital,wght@0,300..700;1,300..700&display=swap">
@@ -60,7 +60,7 @@
 
     <div class="wrap article-hero">
       <figure class="frame frame--16x9">
-        <img src="https://picsum.photos/seed/bluelink-attention/1600/900" alt="A grid of small identical windows across a concrete facade, seen straight on." width="1600" height="900">
+        <img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&amp;fit=crop&amp;w=1600&amp;h=900&amp;q=80" alt="A grid of small identical windows across a concrete facade, seen straight on." width="1600" height="900">
       </figure>
     </div>
 
@@ -91,7 +91,7 @@ forward + backward, ms/step, RTX 3050 4GB
         <p>Memory told the same story with a different accent. Peak allocated at seq 512 was 3.08GB. The materialised attention probability matrices — batch 16, six heads, 512×512, half precision, six layers — come to 302MB, so about ten percent. Almost everything else is activations saved for the backward pass: the MLP hidden states, the pre-GELU tensors, the layernorm inputs, the residual branches. Boring tensors, kept around because autograd needs them later.</p>
 
         <figure class="wide">
-          <img src="https://picsum.photos/seed/bluelink-attention-2/1200/800" alt="Warehouse shelving stacked with unlabelled boxes, filling most of the visible space." width="1200" height="800" loading="lazy">
+          <img src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&amp;fit=crop&amp;w=1200&amp;h=800&amp;q=80" alt="Warehouse shelving stacked with unlabelled boxes, filling most of the visible space." width="1200" height="800" loading="lazy">
           <figcaption><b>Fig. 1</b> Ninety percent of what was on my card at any moment was not attention. It was things being kept for the backward pass.</figcaption>
         </figure>
 
@@ -144,7 +144,7 @@ forward + backward, ms/step, RTX 3050 4GB
     </nav>
     <div class="site-foot__note">
       <span class="site-foot__label">Colophon</span>
-      <p class="colophon">Set in Fraunces &amp; Libre Franklin. Written in a text editor; no framework, no build step, no tracking. Photographs from picsum.photos. <span class="rule-inline">/</span> 2026</p>
+      <p class="colophon">Set in Fraunces &amp; Libre Franklin. Written in a text editor; no framework, no build step, no tracking. Photographs from Unsplash. <span class="rule-inline">/</span> 2026</p>
     </div>
   </div>
 </footer>

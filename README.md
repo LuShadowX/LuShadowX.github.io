@@ -29,7 +29,7 @@ GitHub Pages, Netlify, and Cloudflare Pages.
 ## Files
 
 ```
-index.html            front page — masthead, featured post, editorial grid, category filter
+index.html            front page — masthead, photographic hero, editorial grid, filter
 archive.html          every post, newest first
 about.html            who writes this
 404.html
@@ -71,7 +71,7 @@ cp posts/_template.html posts/my-new-post.html
 ```
 
 Fill in the slots marked with `<!-- -->` comments: title, description, index number,
-category, dates, read time, image seed, headline, deck, body, and the prev/next links
+category, dates, read time, image URLs, headline, deck, body, and the prev/next links
 at the bottom. Bump the *Newer* link on the post that used to be newest so it points
 back at yours.
 
@@ -132,17 +132,20 @@ site follows — nothing is hard-coded further down.
 
 ```css
 :root {
-  --paper:  #f2f1ed;   /* page ground — deliberately not #fff */
-  --ink:    #121211;   /* text — deliberately not #000 */
-  --muted:  #63625b;   /* meta, captions, dates */
-  --rule:   #d6d4cb;   /* the 1px hairlines */
-  --link:   #0b34e8;   /* the only colour on the site */
+  --paper:       #f6f2e9;  /* warm page ground — deliberately not #fff */
+  --paper-raise: #fffcf6;  /* the card that floats over the hero */
+  --paper-sunk:  #ece5d6;  /* code blocks, quote grounds, the filter bar */
+  --ink:         #191713;  /* text — deliberately not #000 */
+  --muted:       #6a6357;  /* meta, captions, dates */
+  --rule:        #ddd5c5;  /* the 1px hairlines */
+  --link:        #0b34e8;  /* the only colour in the interface */
+  --radius:      4px;      /* media only — type stays square */
 
   --display: "Fraunces", Georgia, serif;              /* headlines */
   --text:    "Libre Franklin", Helvetica, sans-serif; /* everything else */
 
   --max:     1320px;   /* page width */
-  --measure: 68ch;     /* article line length */
+  --measure: 33em;     /* article line length, about 68 characters */
 }
 ```
 
@@ -154,7 +157,8 @@ If you change a light value, change its dark twin in both places.
 A few rules of thumb if you retheme:
 
 - Keep `--paper` off-white and `--ink` off-black. Pure `#fff` on `#000` looks cheap.
-- `--link` is the only colour on the site. If you add a second, the idea stops working.
+- `--link` is the only colour in the interface. The photographs carry the rest.
+  If you add a second interface colour, the idea stops working.
 - Check contrast after any change: `--muted` on `--paper` should stay above 4.5:1.
 
 To swap a typeface, change the two font stacks above **and** the Google Fonts
@@ -183,5 +187,8 @@ are switched off, not merely shortened.
 
 ## Licence
 
-Words and design: © Shadow_Lu. Photographs are placeholders from
-[picsum.photos](https://picsum.photos) — swap them before publishing anything real.
+Words and design: © Shadow_Lu. Photographs are hot-linked from
+[Unsplash](https://unsplash.com) under the Unsplash licence — swap them for your
+own before publishing anything real. Each `src` is a plain
+`https://images.unsplash.com/photo-…?auto=format&fit=crop&w=…&h=…&q=80` URL, so
+changing a picture means changing one string.

@@ -10,7 +10,7 @@
 <meta property="og:title" content="Blue Link">
 <meta property="og:description" content="Notes on machine learning, systems, and the code in between.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'><rect%20width='32'%20height='32'%20fill='%23f2f1ed'/><g%20transform='translate(-3.13,3.18)%20scale(0.0547)'%20fill='%230b34e8'><polygon%20points='348,15%20392,15%20273.9,454%20229.9,454'/><polygon%20points='378,95%20412,95%20364.9,270%20330.9,270'/><polygon%20points='406,145%20440,145%20398.3,300%20364.3,300'/><polygon%20points='229.9,414%20470,300%20470,340%20229.9,454'/></g></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'><rect%20width='32'%20height='32'%20fill='%23f6f2e9'/><g%20transform='translate(-3.13,3.18)%20scale(0.0547)'%20fill='%230b34e8'><polygon%20points='348,15%20392,15%20273.9,454%20229.9,454'/><polygon%20points='378,95%20412,95%20364.9,270%20330.9,270'/><polygon%20points='406,145%20440,145%20398.3,300%20364.3,300'/><polygon%20points='229.9,414%20470,300%20470,340%20229.9,454'/></g></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..700,0..100,0..1&family=Libre+Franklin:ital,wght@0,300..700;1,300..700&display=swap">
@@ -54,26 +54,33 @@
     </div>
   </div>
 
-  <!-- ============================================================= feature -->
-  <section class="wrap grid feature" aria-labelledby="feature-title" data-category="systems">
-    <a class="feature__media frame frame--4x5" href="posts/gpu-was-never-the-bottleneck.html" tabindex="-1" aria-hidden="true">
-      <img src="https://picsum.photos/seed/bluelink-gpu/1000/1250" alt="" width="1000" height="1250" fetchpriority="high">
-    </a>
+  <!-- ================================================================ hero -->
+  <section class="hero" aria-labelledby="hero-title" data-category="systems">
+    <div class="hero__media">
+      <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&amp;fit=crop&amp;w=2000&amp;q=80"
+           alt="A dense green circuit board photographed close up, traces running in every direction."
+           width="2000" height="1333" fetchpriority="high">
+    </div>
 
-    <div class="feature__body">
-      <div class="feature__label">
-        <span class="idx">01</span>
-        <p class="kicker">Systems</p>
-        <p class="meta push">Latest</p>
-      </div>
+    <div class="wrap hero__inner">
+      <article class="hero__card">
+        <div class="hero__label">
+          <span class="idx">01</span>
+          <p class="kicker">Systems</p>
+          <p class="meta push">Latest</p>
+        </div>
 
-      <h2 class="feature__title" id="feature-title">
-        <a class="title-link" href="posts/gpu-was-never-the-bottleneck.html">The GPU Was Never the Bottleneck</a>
-      </h2>
+        <h2 class="hero__title" id="hero-title">
+          <a class="title-link" href="posts/gpu-was-never-the-bottleneck.html">The GPU Was Never the Bottleneck</a>
+        </h2>
 
-      <p class="deck">I spent two weeks convinced I needed a better card. The profiler had a different opinion, and it was written in the space between steps.</p>
+        <p class="deck">I spent two weeks convinced I needed a better card. The profiler had a different opinion, and it was written in the space between steps.</p>
 
-      <p class="meta">28 Jul 2026<span class="sep">/</span>9 min read</p>
+        <a class="readmore" href="posts/gpu-was-never-the-bottleneck.html">
+          <span>Read the piece</span>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+        </a>
+      </article>
     </div>
   </section>
 
@@ -95,7 +102,7 @@
     <!-- 02 -->
     <article class="entry e-a rise" data-category="ml">
       <a class="frame frame--4x5" href="posts/three-weeks-inside-a-dataloader.html" tabindex="-1" aria-hidden="true">
-        <img src="https://picsum.photos/seed/bluelink-dataloader/900/1125" alt="" width="900" height="1125" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&amp;fit=crop&amp;w=900&amp;h=1125&amp;q=80" alt="" width="900" height="1125" loading="lazy">
       </a>
       <div class="entry__label">
         <span class="idx">02</span>
@@ -104,12 +111,13 @@
       <h2 class="entry__title entry__title--big"><a class="title-link" href="posts/three-weeks-inside-a-dataloader.html">Notes From Three Weeks Inside a Dataloader</a></h2>
       <p class="deck">Everything I learned by refusing to move on from a single function that was, on paper, already working.</p>
       <p class="meta">09 Jul 2026<span class="sep">/</span>11 min</p>
+      <p class="entry__more">Read <span class="arrow" aria-hidden="true">&rarr;</span></p>
     </article>
 
     <!-- 03 -->
     <article class="entry e-b rise" data-category="ml">
       <a class="frame frame--3x2" href="posts/attention-is-cheaper-than-you-think.html" tabindex="-1" aria-hidden="true">
-        <img src="https://picsum.photos/seed/bluelink-attention/1200/800" alt="" width="1200" height="800" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&amp;fit=crop&amp;w=1200&amp;h=800&amp;q=80" alt="" width="1200" height="800" loading="lazy">
       </a>
       <div class="entry__label">
         <span class="idx">03</span>
@@ -118,6 +126,7 @@
       <h2 class="entry__title"><a class="title-link" href="posts/attention-is-cheaper-than-you-think.html">Attention Is Cheaper Than You Think (Until It Isn’t)</a></h2>
       <p class="deck">The quadratic term gets all the blame. On a 4GB card, the real cost was somewhere much more boring.</p>
       <p class="meta">21 Jun 2026<span class="sep">/</span>12 min</p>
+      <p class="entry__more">Read <span class="arrow" aria-hidden="true">&rarr;</span></p>
     </article>
 
     <!-- 04 — text only, full width -->
@@ -131,13 +140,14 @@
       <div class="entry__side">
         <p class="deck">It was not a good model. It was the first time I understood why my good models had been lucky.</p>
         <p class="meta">02 Jun 2026<span class="sep">/</span>7 min</p>
+      <p class="entry__more">Read <span class="arrow" aria-hidden="true">&rarr;</span></p>
       </div>
     </article>
 
     <!-- 05 -->
     <article class="entry e-d rise" data-category="notebook">
       <a class="frame frame--1x1" href="posts/the-semester-i-stopped-using-an-ide.html" tabindex="-1" aria-hidden="true">
-        <img src="https://picsum.photos/seed/bluelink-ide/800/800" alt="" width="800" height="800" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1517430816045-df4b7de11d1d?auto=format&amp;fit=crop&amp;w=800&amp;h=800&amp;q=80" alt="" width="800" height="800" loading="lazy">
       </a>
       <div class="entry__label">
         <span class="idx">05</span>
@@ -146,12 +156,13 @@
       <h2 class="entry__title"><a class="title-link" href="posts/the-semester-i-stopped-using-an-ide.html">The Semester I Stopped Using an IDE</a></h2>
       <p class="deck">Four months in a text editor and a terminal. What I lost, what I got back, and what I quietly reinstalled.</p>
       <p class="meta">15 May 2026<span class="sep">/</span>8 min</p>
+      <p class="entry__more">Read <span class="arrow" aria-hidden="true">&rarr;</span></p>
     </article>
 
     <!-- 06 -->
     <article class="entry e-e rise" data-category="notebook">
       <a class="frame frame--1x1" href="posts/reading-papers-you-dont-understand.html" tabindex="-1" aria-hidden="true">
-        <img src="https://picsum.photos/seed/bluelink-papers/800/800" alt="" width="800" height="800" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&amp;fit=crop&amp;w=800&amp;h=800&amp;q=80" alt="" width="800" height="800" loading="lazy">
       </a>
       <div class="entry__label">
         <span class="idx">06</span>
@@ -160,12 +171,13 @@
       <h2 class="entry__title"><a class="title-link" href="posts/reading-papers-you-dont-understand.html">On Reading Papers You Don’t Understand Yet</a></h2>
       <p class="deck">You are allowed to not understand it yet. A method for reading things that are currently above you.</p>
       <p class="meta">27 Apr 2026<span class="sep">/</span>6 min</p>
+      <p class="entry__more">Read <span class="arrow" aria-hidden="true">&rarr;</span></p>
     </article>
 
     <!-- 07 -->
     <article class="entry e-f rise" data-category="systems">
       <a class="frame frame--1x1" href="posts/small-models-slow-internet.html" tabindex="-1" aria-hidden="true">
-        <img src="https://picsum.photos/seed/bluelink-small/800/800" alt="" width="800" height="800" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&amp;fit=crop&amp;w=800&amp;h=800&amp;q=80" alt="" width="800" height="800" loading="lazy">
       </a>
       <div class="entry__label">
         <span class="idx">07</span>
@@ -174,6 +186,7 @@
       <h2 class="entry__title"><a class="title-link" href="posts/small-models-slow-internet.html">Small Models, Slow Internet, Cheap Laptop</a></h2>
       <p class="deck">Notes on training under constraints: eight gigabytes of RAM, a shared hotspot, and a deadline that did not care.</p>
       <p class="meta">08 Apr 2026<span class="sep">/</span>10 min</p>
+      <p class="entry__more">Read <span class="arrow" aria-hidden="true">&rarr;</span></p>
     </article>
 
     <!-- 08 — text only, narrow -->
@@ -185,12 +198,13 @@
       <h2 class="entry__title entry__title--big"><a class="title-link" href="posts/right-for-the-wrong-reason.html">Why My Model Was Right for the Wrong Reason</a></h2>
       <p class="deck">Ninety-four percent accuracy, and a model that had never once looked at the thing I was asking about.</p>
       <p class="meta">19 Mar 2026<span class="sep">/</span>9 min</p>
+      <p class="entry__more">Read <span class="arrow" aria-hidden="true">&rarr;</span></p>
     </article>
 
     <!-- 09 -->
     <article class="entry e-h rise" data-category="code">
       <a class="frame frame--16x9" href="posts/rewriting-my-notes-app-in-plain-html.html" tabindex="-1" aria-hidden="true">
-        <img src="https://picsum.photos/seed/bluelink-notes/1280/720" alt="" width="1280" height="720" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&amp;fit=crop&amp;w=1280&amp;h=720&amp;q=80" alt="" width="1280" height="720" loading="lazy">
       </a>
       <div class="entry__label">
         <span class="idx">09</span>
@@ -199,12 +213,13 @@
       <h2 class="entry__title entry__title--big"><a class="title-link" href="posts/rewriting-my-notes-app-in-plain-html.html">Rewriting My Notes App in Plain HTML</a></h2>
       <p class="deck">I deleted three hundred and forty kilobytes of JavaScript and the app got faster, smaller, and more pleasant to use.</p>
       <p class="meta">24 Feb 2026<span class="sep">/</span>8 min</p>
+      <p class="entry__more">Read <span class="arrow" aria-hidden="true">&rarr;</span></p>
     </article>
 
     <!-- 10 -->
     <article class="entry e-i rise" data-category="code">
       <a class="frame frame--16x9" href="posts/a-weekend-with-embeddings.html" tabindex="-1" aria-hidden="true">
-        <img src="https://picsum.photos/seed/bluelink-embeddings/1280/720" alt="" width="1280" height="720" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&amp;fit=crop&amp;w=1280&amp;h=720&amp;q=80" alt="" width="1280" height="720" loading="lazy">
       </a>
       <div class="entry__label">
         <span class="idx">10</span>
@@ -213,6 +228,7 @@
       <h2 class="entry__title"><a class="title-link" href="posts/a-weekend-with-embeddings.html">A Weekend With Embeddings and a Bad Idea</a></h2>
       <p class="deck">A vector search over my own notes, built badly on purpose, and the one thing it got surprisingly right.</p>
       <p class="meta">31 Jan 2026<span class="sep">/</span>7 min</p>
+      <p class="entry__more">Read <span class="arrow" aria-hidden="true">&rarr;</span></p>
     </article>
 
     <p class="deck" data-filter-empty hidden>Nothing filed under that yet.</p>
@@ -245,7 +261,7 @@
 
     <div class="site-foot__note">
       <span class="site-foot__label">Colophon</span>
-      <p class="colophon">Set in Fraunces &amp; Libre Franklin. Written in a text editor; no framework, no build step, no tracking. Photographs from picsum.photos. <span class="rule-inline">/</span> 2026</p>
+      <p class="colophon">Set in Fraunces &amp; Libre Franklin. Written in a text editor; no framework, no build step, no tracking. Photographs from Unsplash. <span class="rule-inline">/</span> 2026</p>
     </div>
   </div>
 </footer>
